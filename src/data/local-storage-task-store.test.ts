@@ -1,4 +1,4 @@
-import { StorageError, TaskNotFoundError } from '@/domain/errors';
+import { StorageError, TaskLimitError, TaskNotFoundError } from '@/domain/errors';
 import { buildTask } from '@/test/fixtures';
 import type { KeyValueStorage } from './key-value-storage';
 import { LocalStorageTaskStore, storageKeyFor } from './local-storage-task-store';
@@ -68,6 +68,57 @@ describe('LocalStorageTaskStore', () => {
       const store = new LocalStorageTaskStore(browserStorage);
       await expect(store.update(personalTask)).rejects.toThrow(TaskNotFoundError);
       await expect(store.remove('personal', 'missing')).rejects.toThrow(TaskNotFoundError);
+    });
+  });
+
+  describe('task limit', () => {
+    const fillWorkspace = async (store: LocalStorageTaskStore, count: number) => {
+      for (let i = 1; i <= count; i++) {
+        await store.create(buildTask({ id: `p-${i}`, workspaceId: 'personal' }));
+      }
+    };
+
+    it('stores five tasks and refuses the sixth', async () => {
+      const store = new LocalStorageTaskStore(browserStorage);
+      await fillWorkspace(store, 5);
+
+      await expect(store.create(buildTask({ id: 'p-6', workspaceId: 'personal' }))).rejects.toThrow(
+        TaskLimitError,
+      );
+      expect(await store.list('personal')).toHaveLength(5);
+    });
+
+    it('lets only one of two simultaneous creates through when one slot is left', async () => {
+      const store = new LocalStorageTaskStore(browserStorage);
+      await fillWorkspace(store, 4);
+
+      const results = await Promise.allSettled([
+        store.create(buildTask({ id: 'race-a', workspaceId: 'personal' })),
+        store.create(buildTask({ id: 'race-b', workspaceId: 'personal' })),
+      ]);
+
+      expect(results.map((result) => result.status).sort()).toEqual(['fulfilled', 'rejected']);
+      expect(await store.list('personal')).toHaveLength(5);
+    });
+
+    it('counts each workspace separately', async () => {
+      const store = new LocalStorageTaskStore(browserStorage);
+      await fillWorkspace(store, 5);
+
+      await expect(
+        store.create(buildTask({ id: 't-1', workspaceId: 'team' })),
+      ).resolves.toBeTruthy();
+    });
+
+    it('frees a slot when a task is deleted', async () => {
+      const store = new LocalStorageTaskStore(browserStorage);
+      await fillWorkspace(store, 5);
+
+      await store.remove('personal', 'p-1');
+
+      await expect(
+        store.create(buildTask({ id: 'p-6', workspaceId: 'personal' })),
+      ).resolves.toBeTruthy();
     });
   });
 

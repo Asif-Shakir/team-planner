@@ -10,11 +10,13 @@ import type { WorkspaceId } from '@/domain/workspace';
  * Every method takes or carries a workspace id, so one workspace's tasks can never be
  * read or changed through another's.
  *
- * Repositories only store. Rules such as permissions, validation and the task limit are
- * checked by the task service before a repository is called.
+ * Permissions and validation are checked by the task service before a repository is called.
+ * The task limit is checked by the repository itself, because only the place that stores
+ * the tasks can count and save in one indivisible step. A real backend would do the same.
  */
 export interface TaskRepository {
   list(workspaceId: WorkspaceId): Promise<Task[]>;
+  /** Throws TaskLimitError if the workspace already holds the maximum number of tasks. */
   create(task: Task): Promise<Task>;
   /** Replaces the stored task with the same id. Throws TaskNotFoundError if it is gone. */
   update(task: Task): Promise<Task>;

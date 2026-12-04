@@ -1,5 +1,6 @@
 import { StorageError, TaskNotFoundError } from '@/domain/errors';
 import type { Task } from '@/domain/task';
+import { assertCanAddTask } from '@/domain/task-limit';
 import { taskSchema } from '@/domain/task-schema';
 import type { WorkspaceId } from '@/domain/workspace';
 import type { KeyValueStorage } from './key-value-storage';
@@ -42,6 +43,9 @@ export class LocalStorageTaskStore implements TaskRepository {
 
   async create(task: Task): Promise<Task> {
     const tasks = this.read(task.workspaceId);
+    // The limit is checked here, in the same synchronous step as the write. Nothing can run
+    // between the count and the save, so two creates at four tasks can never both succeed.
+    assertCanAddTask(tasks.length);
     this.write(task.workspaceId, [...tasks, task]);
     return task;
   }
