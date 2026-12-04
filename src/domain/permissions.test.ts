@@ -3,6 +3,7 @@ import {
   ROLES,
   assertCan,
   can,
+  isRole,
   permissionsFor,
   resolveRole,
   type Role,
@@ -50,6 +51,16 @@ describe('assertCan', () => {
       expect(error).toBeInstanceOf(PermissionError);
       expect(error).toMatchObject({ role: 'member', action: 'delete' });
     }
+  });
+});
+
+describe('isRole', () => {
+  it.each(ROLES)('recognises %s', (role) => {
+    expect(isRole(role)).toBe(true);
+  });
+
+  it.each(['admin', '', null, undefined, 3])('rejects %s', (value) => {
+    expect(isRole(value)).toBe(false);
   });
 });
 

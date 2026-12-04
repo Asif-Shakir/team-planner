@@ -5,6 +5,10 @@ export const ROLES = ['owner', 'member', 'guest'] as const;
 
 export type Role = (typeof ROLES)[number];
 
+export function isRole(value: unknown): value is Role {
+  return (ROLES as readonly unknown[]).includes(value);
+}
+
 /** Everything that changes a task. Viewing is allowed for every role, so it is not listed. */
 export type TaskAction = 'create' | 'edit' | 'complete' | 'delete';
 
