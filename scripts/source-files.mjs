@@ -98,6 +98,18 @@ export function wrapLine(line, width) {
  */
 const WIN_ANSI_EXTRAS = new Set([...'€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ']);
 
+/** Drawing characters used in diagrams, with a plain-text look-alike the PDF font can draw. */
+const LOOK_ALIKES = new Map([
+  ...[...'─━'].map((c) => [c, '-']),
+  ...[...'│┃'].map((c) => [c, '|']),
+  ...[...'┌┐└┘├┤┬┴┼'].map((c) => [c, '+']),
+  ['▲', '^'],
+  ['▼', 'v'],
+  ['▶', '>'],
+  ['◀', '<'],
+  ['→', '->'],
+]);
+
 export function toPrintable(text) {
   let replaced = 0;
   const printable = [...text.replace(/\r/g, '').replace(/\t/g, '  ')]
@@ -105,6 +117,7 @@ export function toPrintable(text) {
       const code = character.codePointAt(0);
       const supported = (code >= 32 && code <= 126) || (code >= 160 && code <= 255) || code === 10;
       if (supported || WIN_ANSI_EXTRAS.has(character)) return character;
+      if (LOOK_ALIKES.has(character)) return LOOK_ALIKES.get(character);
       replaced += 1;
       return '?';
     })

@@ -16,9 +16,9 @@ slow (1 second) and fails one request in five, so the loading, error and retry s
 
   | Role   | View | Add | Edit | Complete | Delete |
   | ------ | :--: | :-: | :--: | :------: | :----: |
-  | Owner  |  ✓   |  ✓  |  ✓   |    ✓     |   ✓    |
-  | Member |  ✓   |  ✓  |  ✓   |    ✓     |        |
-  | Guest  |  ✓   |     |      |          |        |
+  | Owner  | Yes  | Yes | Yes  |   Yes    |  Yes   |
+  | Member | Yes  | Yes | Yes  |   Yes    |   No   |
+  | Guest  | Yes  | No  |  No  |    No    |   No   |
 
   Personal has no roles: you always have full access. Actions a role may not do are not shown at
   all, and the task service checks the permission again before every change.

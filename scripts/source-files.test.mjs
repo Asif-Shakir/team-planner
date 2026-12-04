@@ -126,6 +126,13 @@ describe('toPrintable', () => {
     expect(toPrintable('a\tb\r\nc').text).toBe('a  b\nc');
   });
 
+  it('draws diagram characters with plain look-alikes, without counting them', () => {
+    expect(toPrintable('┌─┐\n│ │▲\n└─┘ ──▶')).toEqual({
+      text: '+-+\n| |^\n+-+ --' + '>',
+      replaced: 0,
+    });
+  });
+
   it('replaces characters the font cannot draw, and counts them', () => {
     expect(toPrintable('ok ✓ done 🚀')).toEqual({ text: 'ok ? done ?', replaced: 2 });
   });
