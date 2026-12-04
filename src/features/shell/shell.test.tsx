@@ -54,7 +54,7 @@ describe('Sidebar', () => {
     const planner = createTestPlanner();
     await planner.store.create(buildTask({ id: 'p1', workspaceId: 'personal' }));
     for (const id of ['t1', 't2', 't3']) {
-      await planner.store.create(buildTask({ id, workspaceId: 'team' }));
+      await planner.store.create(buildTask({ id, title: `Team ${id}`, workspaceId: 'team' }));
     }
 
     renderWithPlanner(<Sidebar />, planner);
@@ -84,7 +84,11 @@ describe('Sidebar', () => {
       const planner = createTestPlanner();
       for (let index = 0; index < count; index++) {
         await planner.store.create(
-          buildTask({ id: `${name}-${index}`, workspaceId: name === 'Team' ? 'team' : 'personal' }),
+          buildTask({
+            id: `${name}-${index}`,
+            title: `${name} task ${index}`,
+            workspaceId: name === 'Team' ? 'team' : 'personal',
+          }),
         );
       }
       renderWithPlanner(<Sidebar />, planner);

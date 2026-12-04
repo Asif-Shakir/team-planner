@@ -18,10 +18,12 @@ const failure: MutationResult<never> = {
 
 function Harness({
   task,
+  existingTasks = [],
   onSubmit,
   workspaceId = 'personal',
 }: {
   task?: Task;
+  existingTasks?: Task[];
   onSubmit: (input: TaskInput) => Promise<MutationResult<unknown>>;
   workspaceId?: 'personal' | 'team';
 }) {
@@ -35,6 +37,7 @@ function Harness({
         open={open}
         workspaceId={workspaceId}
         task={task}
+        existingTasks={existingTasks}
         onClose={() => setOpen(false)}
         onSubmit={async (input) => {
           const result = await onSubmit(input);
@@ -243,5 +246,109 @@ describe('TaskFormDialog', () => {
 
       expect(onSubmit).toHaveBeenCalledTimes(1);
     });
+  });
+});
+
+describe('TaskFormDialog: titles must be unique in a workspace', () => {
+  const taken = buildTask({ id: 'a', title: 'Write report' });
+  const other = buildTask({ id: 'b', title: 'Book flights' });
+
+  it('says so under the title once it is left, and does not save', async () => {
+    const onSubmit = vi.fn();
+    render(<Harness onSubmit={onSubmit} existingTasks={[taken, other]} />);
+
+    await userEvent.type(screen.getByLabelText(/^Title/), 'Write report');
+    await userEvent.tab();
+
+    expect(
+      screen.getByText('Personal already has a task with this title. Use a different title.'),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Title/)).toHaveAttribute('aria-invalid', 'true');
+
+    await userEvent.type(screen.getByLabelText(/^Due date/), '2026-12-10');
+    await userEvent.click(screen.getByRole('button', { name: 'Save task' }));
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/^Title/)).toHaveFocus();
+  });
+
+  it('ignores capital letters and extra spaces, and names the workspace', async () => {
+    render(<Harness onSubmit={vi.fn()} workspaceId="team" existingTasks={[taken]} />);
+
+    await userEvent.type(screen.getByLabelText(/^Title/), '  WRITE   report ');
+    await userEvent.tab();
+
+    expect(
+      screen.getByText('Team already has a task with this title. Use a different title.'),
+    ).toBeInTheDocument();
+  });
+
+  it('clears the message as soon as the title is different', async () => {
+    render(<Harness onSubmit={vi.fn()} existingTasks={[taken]} />);
+    await userEvent.type(screen.getByLabelText(/^Title/), 'Write report');
+    await userEvent.tab();
+
+    await userEvent.type(screen.getByLabelText(/^Title/), ' v2');
+
+    expect(screen.queryByText(/already has a task with this title/)).not.toBeInTheDocument();
+  });
+
+  it('lets a task keep its own title when it is edited', async () => {
+    const onSubmit = vi.fn().mockResolvedValue(ok);
+    render(<Harness task={taken} onSubmit={onSubmit} existingTasks={[taken, other]} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Update task' }));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText(/already has a task with this title/)).not.toBeInTheDocument();
+  });
+
+  it('refuses an edit that renames a task to another one’s title', async () => {
+    const onSubmit = vi.fn();
+    render(<Harness task={other} onSubmit={onSubmit} existingTasks={[taken, other]} />);
+
+    await userEvent.clear(screen.getByLabelText(/^Title/));
+    await userEvent.type(screen.getByLabelText(/^Title/), 'write report');
+    await userEvent.click(screen.getByRole('button', { name: 'Update task' }));
+
+    expect(screen.getByText(/already has a task with this title/)).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('does not block an old task that already shares a title, when its title is unchanged', async () => {
+    const twin = buildTask({ id: 'c', title: 'Write report' });
+    const onSubmit = vi.fn().mockResolvedValue(ok);
+    render(<Harness task={twin} onSubmit={onSubmit} existingTasks={[taken, twin]} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Update task' }));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+  });
+
+  it('shows a title the save itself refused under the field, not as a generic alert', async () => {
+    const refused: MutationResult<never> = {
+      ok: false,
+      error: {
+        kind: 'validation',
+        title: 'Check the highlighted fields',
+        message: 'Some details need fixing before this task can be saved.',
+        retryable: false,
+        fieldErrors: {
+          title: 'Personal already has a task with this title. Use a different title.',
+        },
+      },
+    };
+    render(<Harness onSubmit={vi.fn().mockResolvedValue(refused)} />);
+    await fill('Sneaky duplicate');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Save task' }));
+
+    expect(await screen.findByText(/already has a task with this title/)).toBeInTheDocument();
+    expect(screen.queryByText('Check the highlighted fields')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save task' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByLabelText(/^Title/)).toHaveFocus());
+
+    await userEvent.type(screen.getByLabelText(/^Title/), ' 2');
+    expect(screen.queryByText(/already has a task with this title/)).not.toBeInTheDocument();
   });
 });

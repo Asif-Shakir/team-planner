@@ -154,67 +154,79 @@ export function WorkspacePage({ workspaceId }: { workspaceId: WorkspaceId }) {
   const showFilterEmpty = ready && tasks.count > 0 && visibleTasks.length === 0;
 
   return (
-    <div className="flex flex-col gap-4 md:gap-5">
-      <WorkspaceHeader
-        workspaceId={workspaceId}
-        actions={
-          permissions.create ? (
-            <AddTaskButton onClick={startAdding} />
-          ) : (
-            <Badge size="xl" icon={<Eye aria-hidden="true" className="size-3.5" />}>
-              View only
-            </Badge>
-          )
-        }
-      />
-
-      {/* On phones the role panel and the filters swap places with the meter (see `order`). */}
-      {workspaceId === 'team' && (
-        <div className="max-md:order-2">
-          <RolePanel role={selectedRole} onChange={setSelectedRole} />
+    <div>
+      {/*
+        One card holds the whole workspace on tablet and desktop: title and main action, then
+        (Team) the role panel, then the filters and meter, then the list, each part divided by a
+        hairline. On phones there is no outer card: the pieces stack on the page background and
+        each task is its own card, so the order below is rearranged with `order`.
+      */}
+      <div className="md:border-border md:bg-surface flex flex-col gap-4 md:gap-0 md:overflow-hidden md:rounded-xl md:border md:shadow-xs">
+        <div className="md:border-border md:border-b md:px-6 md:py-5">
+          <WorkspaceHeader
+            workspaceId={workspaceId}
+            actions={
+              permissions.create ? (
+                <AddTaskButton onClick={startAdding} />
+              ) : (
+                <Badge size="xl" icon={<Eye aria-hidden="true" className="size-3.5" />}>
+                  View only
+                </Badge>
+              )
+            }
+          />
         </div>
-      )}
 
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 max-md:contents">
-        <div className="max-md:order-3">
-          <StatusFilter value={filter} onChange={setFilter} counts={counts} />
-        </div>
-        {ready && (
-          <div className="max-md:order-1">
-            <CapacityMeter count={tasks.count} onUpgrade={() => openUpgrade(workspaceId)} />
+        {workspaceId === 'team' && (
+          <div className="max-md:order-2">
+            <RolePanel role={selectedRole} onChange={setSelectedRole} />
           </div>
         )}
-      </div>
 
-      <div className="max-md:order-4">
-        <TaskListCard ref={listRef}>
-          {status === 'loading' && <TaskListSkeleton />}
-          {status === 'error' && (
-            <LoadErrorState error={tasks.error} onRetry={() => void tasks.reload()} />
+        <div className="md:border-border flex flex-wrap items-center justify-between gap-x-6 gap-y-3 max-md:contents md:border-b md:px-6 md:py-3">
+          <div className="max-md:order-3">
+            <StatusFilter value={filter} onChange={setFilter} counts={counts} />
+          </div>
+          {ready && (
+            <div className="max-md:order-1">
+              <CapacityMeter count={tasks.count} onUpgrade={() => openUpgrade(workspaceId)} />
+            </div>
           )}
-          {ready && tasks.count === 0 && (
-            <EmptyWorkspaceState
-              workspaceLabel={workspaceLabel}
-              canCreate={permissions.create}
-              onAdd={startAdding}
-            />
-          )}
-          {showFilterEmpty && (
-            <EmptyFilterState filterName={filterLabel(filter)} onShowAll={() => setFilter('all')} />
-          )}
-          {ready && visibleTasks.length > 0 && (
-            <TaskList
-              tasks={visibleTasks}
-              permissions={permissions}
-              pending={tasks.pending}
-              today={today}
-              onToggle={(task) => void toggle(task)}
-              onEdit={(task) => setForm({ task })}
-              onDelete={setDeleteTask}
-              onOpenActions={setSheetTask}
-            />
-          )}
-        </TaskListCard>
+        </div>
+
+        <div className="max-md:order-4">
+          <TaskListCard ref={listRef}>
+            {status === 'loading' && <TaskListSkeleton />}
+            {status === 'error' && (
+              <LoadErrorState error={tasks.error} onRetry={() => void tasks.reload()} />
+            )}
+            {ready && tasks.count === 0 && (
+              <EmptyWorkspaceState
+                workspaceLabel={workspaceLabel}
+                canCreate={permissions.create}
+                onAdd={startAdding}
+              />
+            )}
+            {showFilterEmpty && (
+              <EmptyFilterState
+                filterName={filterLabel(filter)}
+                onShowAll={() => setFilter('all')}
+              />
+            )}
+            {ready && visibleTasks.length > 0 && (
+              <TaskList
+                tasks={visibleTasks}
+                permissions={permissions}
+                pending={tasks.pending}
+                today={today}
+                onToggle={(task) => void toggle(task)}
+                onEdit={(task) => setForm({ task })}
+                onDelete={setDeleteTask}
+                onOpenActions={setSheetTask}
+              />
+            )}
+          </TaskListCard>
+        </div>
       </div>
 
       {permissions.create && <FloatingAddTaskButton onClick={startAdding} />}
@@ -223,6 +235,7 @@ export function WorkspacePage({ workspaceId }: { workspaceId: WorkspaceId }) {
         open={form !== null}
         workspaceId={workspaceId}
         task={form?.task}
+        existingTasks={tasks.tasks}
         onClose={closeForm}
         onSubmit={submitForm}
       />

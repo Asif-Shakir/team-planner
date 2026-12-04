@@ -8,6 +8,7 @@ import { InlineAlert } from '@/components/ui/InlineAlert';
 import { SelectField } from '@/components/ui/SelectField';
 import { TextField } from '@/components/ui/TextField';
 import { getTaskFieldErrors, TITLE_MAX_LENGTH } from '@/domain/task-schema';
+import { duplicateTitleMessage, isTitleTaken, normalizeTitle } from '@/domain/task-title';
 import {
   TASK_STATUS_LABELS,
   TASK_STATUSES,
@@ -56,6 +57,8 @@ export interface TaskFormDialogProps {
   workspaceId: WorkspaceId;
   /** The task being edited. Leave out to add a new one. */
   task?: Task;
+  /** Every task in this workspace, so a title that is already taken is caught as it is typed. */
+  existingTasks: readonly Task[];
   onClose: () => void;
   /** Resolves with the outcome. The parent closes the dialog when it succeeds. */
   onSubmit: (input: TaskInput) => Promise<MutationResult<unknown>>;
@@ -63,13 +66,15 @@ export interface TaskFormDialogProps {
 
 /**
  * One form for adding and editing. It checks the input with the same rules the service uses
- * and shows each problem under its field. While the request runs, the fields lock; if it
+ * (plus "is this title already taken?", using the tasks already on screen) and shows each
+ * problem under its field. While the request runs, the fields lock; if it
  * fails, the dialog stays open with everything the person typed, plus a way to try again.
  */
 export function TaskFormDialog({
   open,
   workspaceId,
   task,
+  existingTasks,
   onClose,
   onSubmit,
 }: TaskFormDialogProps) {
@@ -87,13 +92,25 @@ export function TaskFormDialog({
   }
 
   const { values, touched, submitted, saving, error } = form;
-  const fieldErrors = getTaskFieldErrors(values);
-  const visibleError = (field: FieldName) =>
-    submitted || touched[field] ? fieldErrors[field] : undefined;
   const editing = task !== undefined;
+  const fieldErrors = getTaskFieldErrors(values);
+  // An edited task may keep its own title, even if older data already repeats it elsewhere.
+  const titleChanged = !task || normalizeTitle(values.title) !== normalizeTitle(task.title);
+  if (!fieldErrors.title && titleChanged && isTitleTaken(existingTasks, values.title, task?.id)) {
+    fieldErrors.title = duplicateTitleMessage(workspaceId);
+  }
+  // The save itself can also refuse a title (another tab got there first). Show that under the
+  // field too, until the person changes it.
+  const savedFieldErrors = error?.fieldErrors ?? {};
+  const visibleError = (field: FieldName) =>
+    (submitted || touched[field] ? fieldErrors[field] : undefined) ?? savedFieldErrors[field];
 
   function change(field: FieldName, value: string) {
-    setForm((current) => ({ ...current, values: { ...current.values, [field]: value } }));
+    setForm((current) => ({
+      ...current,
+      values: { ...current.values, [field]: value },
+      error: current.error?.kind === 'validation' ? null : current.error,
+    }));
   }
 
   function leave(field: FieldName) {
@@ -117,7 +134,12 @@ export function TaskFormDialog({
     setForm((current) => ({ ...current, submitted: true, saving: true, error: null }));
     const result = await onSubmit(values);
     // On success the parent closes the dialog and the form resets the next time it opens.
-    if (!result.ok) setForm((current) => ({ ...current, saving: false, error: result.error }));
+    if (!result.ok) {
+      setForm((current) => ({ ...current, saving: false, error: result.error }));
+      // Fields are locked while saving. Once they unlock, put the cursor on the one to fix.
+      const refused = result.error.fieldErrors?.title ? titleRef : null;
+      if (refused) requestAnimationFrame(() => refused.current?.focus());
+    }
   }
 
   const workspaceLabel = WORKSPACE_LABELS[workspaceId];
@@ -134,7 +156,9 @@ export function TaskFormDialog({
       />
       <form noValidate onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
         <DialogBody className="flex flex-col gap-4">
-          {error && <InlineAlert title={error.title} message={error.message} />}
+          {error && error.kind !== 'validation' && (
+            <InlineAlert title={error.title} message={error.message} />
+          )}
           <TextField
             ref={titleRef}
             data-autofocus
@@ -186,7 +210,13 @@ export function TaskFormDialog({
               Cancel
             </Button>
             <Button type="submit" variant="primary" size="responsive" loading={saving}>
-              {saving ? 'Saving…' : error ? 'Try again' : editing ? 'Update task' : 'Save task'}
+              {saving
+                ? 'Saving…'
+                : error?.retryable
+                  ? 'Try again'
+                  : editing
+                    ? 'Update task'
+                    : 'Save task'}
             </Button>
           </div>
         </DialogFooter>

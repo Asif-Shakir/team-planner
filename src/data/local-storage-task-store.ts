@@ -2,6 +2,7 @@ import { StorageError, TaskNotFoundError } from '@/domain/errors';
 import type { Task } from '@/domain/task';
 import { assertCanAddTask } from '@/domain/task-limit';
 import { taskSchema } from '@/domain/task-schema';
+import { assertTitleAvailable, normalizeTitle } from '@/domain/task-title';
 import type { WorkspaceId } from '@/domain/workspace';
 import type { KeyValueStorage } from './key-value-storage';
 import type { TaskRepository } from './task-repository';
@@ -46,14 +47,21 @@ export class LocalStorageTaskStore implements TaskRepository {
     // The limit is checked here, in the same synchronous step as the write. Nothing can run
     // between the count and the save, so two creates at four tasks can never both succeed.
     assertCanAddTask(tasks.length);
+    assertTitleAvailable(task.workspaceId, tasks, task.title);
     this.write(task.workspaceId, [...tasks, task]);
     return task;
   }
 
   async update(task: Task): Promise<Task> {
     const tasks = this.read(task.workspaceId);
-    if (!tasks.some((existing) => existing.id === task.id)) {
+    const current = tasks.find((existing) => existing.id === task.id);
+    if (!current) {
       throw new TaskNotFoundError(task.id);
+    }
+    // Only a changed title is checked. Tasks saved before this rule existed may share a title,
+    // and they must still be completable and editable without being forced to rename.
+    if (normalizeTitle(task.title) !== normalizeTitle(current.title)) {
+      assertTitleAvailable(task.workspaceId, tasks, task.title, task.id);
     }
     this.write(
       task.workspaceId,

@@ -90,7 +90,9 @@ describe('TaskService', () => {
 
     it('lets only one of two simultaneous creates through when one slot is left', async () => {
       const { service } = createTestPlanner();
-      for (let i = 1; i <= 4; i++) await service.create(owner, validInput);
+      for (let i = 1; i <= 4; i++) {
+        await service.create(owner, { ...validInput, title: `Task ${i}` });
+      }
 
       const results = await Promise.allSettled([
         service.create(owner, { ...validInput, title: 'A' }),

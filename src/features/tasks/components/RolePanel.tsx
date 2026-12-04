@@ -11,13 +11,14 @@ const ROLE_ITEMS: readonly SegmentedItem<Role>[] = ROLES.map((role) => {
 
 /**
  * The role selector for the Team workspace. There are no accounts in this app, so this lets a
- * reviewer see the screen as each role. It is labelled DEMO for that reason.
+ * reviewer see the screen as each role. It is labelled DEMO for that reason. A card of its own
+ * on phones; a tinted band inside the workspace card from tablet up.
  */
 export function RolePanel({ role, onChange }: { role: Role; onChange: (role: Role) => void }) {
   return (
     <section
       aria-label="Role preview"
-      className="border-border bg-surface flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border px-4 py-3 shadow-xs md:py-2.5"
+      className="border-border bg-surface md:bg-surface-subtle flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 max-md:rounded-lg max-md:border max-md:shadow-xs md:border-b md:px-6 md:py-2.5"
     >
       <div className="flex items-center gap-2 max-md:w-full">
         <span className="text-body-sm text-text-secondary font-medium">Viewing as</span>

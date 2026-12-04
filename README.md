@@ -11,7 +11,9 @@ slow (1 second) and fails one request in five, so the loading, error and retry s
 - **Two workspaces** (`/personal` and `/team`) with a switcher. Their tasks never mix: each
   workspace has its own storage key and every data call carries the workspace id.
 - **Tasks**: add, edit, complete (toggle) and delete. A task has a title, a due date and a
-  status: To do, Doing or Done. A filter shows one status at a time.
+  status: To do, Doing or Done. A filter shows one status at a time. A title can only be used
+  once in a workspace (capital letters and extra spaces are ignored), but Personal and Team may
+  each have a task with the same title.
 - **Roles, Team workspace only.** A role selector sits at the top of Team.
 
   | Role   | View | Add | Edit | Complete | Delete |
@@ -89,8 +91,10 @@ Four layers. Each one only knows about the ones below it.
   and the failures. `createTaskRepository()` is the one place that picks them, so a real backend
   would be one new class that fits the same contract.
 - **task service** (`features/tasks/task-service.ts`) is the single door for every change. It
-  checks permission, then validation, then makes one repository call. The 5-task limit is
-  enforced where the data is saved, so two browser tabs cannot push a workspace past 5.
+  checks permission, then validation, then makes one repository call. The 5-task limit and the
+  unique-title rule are enforced where the data is saved, so two browser tabs cannot push a
+  workspace past 5 or save the same title twice. The form checks the titles already on screen
+  too, so the message appears as you type.
 - **hooks** hold the screen state: the list, loading, the load error and which task is saving.
   Actions never throw; they return a result the screen turns into a toast, an inline message or
   the Upgrade dialog.
@@ -147,8 +151,9 @@ Tests sit next to the file they test (`*.test.ts` and `*.test.tsx`).
 ## Responsive layout and accessibility
 
 - One page structure, adapted with CSS breakpoints: a sidebar on desktop (1024px and up), an
-  icon rail on tablet, and an app bar with a workspace switch on phones. Task rows become cards
-  on phones, and dialogs become bottom sheets. Checked from 320px to 1280px with no horizontal
+  icon rail on tablet, and an app bar with a workspace switch on phones. On tablet and desktop the
+  title, role panel, filters and list share one card. On phones they stack on the page
+  background and each task is its own card, and dialogs become bottom sheets. Checked from 320px to 1280px with no horizontal
   scroll.
 - Dialogs use the native `<dialog>` element, so focus is trapped and Escape closes them. Focus
   returns to the control that opened the dialog, or to the same task's controls when that

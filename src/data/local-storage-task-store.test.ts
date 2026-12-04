@@ -1,4 +1,4 @@
-import { StorageError, TaskLimitError, TaskNotFoundError } from '@/domain/errors';
+import { StorageError, TaskLimitError, TaskNotFoundError, ValidationError } from '@/domain/errors';
 import { buildTask } from '@/test/fixtures';
 import type { KeyValueStorage } from './key-value-storage';
 import { LocalStorageTaskStore, storageKeyFor } from './local-storage-task-store';
@@ -74,7 +74,9 @@ describe('LocalStorageTaskStore', () => {
   describe('task limit', () => {
     const fillWorkspace = async (store: LocalStorageTaskStore, count: number) => {
       for (let i = 1; i <= count; i++) {
-        await store.create(buildTask({ id: `p-${i}`, workspaceId: 'personal' }));
+        await store.create(
+          buildTask({ id: `p-${i}`, title: `Task ${i}`, workspaceId: 'personal' }),
+        );
       }
     };
 
@@ -82,9 +84,9 @@ describe('LocalStorageTaskStore', () => {
       const store = new LocalStorageTaskStore(browserStorage);
       await fillWorkspace(store, 5);
 
-      await expect(store.create(buildTask({ id: 'p-6', workspaceId: 'personal' }))).rejects.toThrow(
-        TaskLimitError,
-      );
+      await expect(
+        store.create(buildTask({ id: 'p-6', title: 'Task 6', workspaceId: 'personal' })),
+      ).rejects.toThrow(TaskLimitError);
       expect(await store.list('personal')).toHaveLength(5);
     });
 
@@ -93,8 +95,8 @@ describe('LocalStorageTaskStore', () => {
       await fillWorkspace(store, 4);
 
       const results = await Promise.allSettled([
-        store.create(buildTask({ id: 'race-a', workspaceId: 'personal' })),
-        store.create(buildTask({ id: 'race-b', workspaceId: 'personal' })),
+        store.create(buildTask({ id: 'race-a', title: 'Race A', workspaceId: 'personal' })),
+        store.create(buildTask({ id: 'race-b', title: 'Race B', workspaceId: 'personal' })),
       ]);
 
       expect(results.map((result) => result.status).sort()).toEqual(['fulfilled', 'rejected']);
@@ -119,6 +121,105 @@ describe('LocalStorageTaskStore', () => {
       await expect(
         store.create(buildTask({ id: 'p-6', workspaceId: 'personal' })),
       ).resolves.toBeTruthy();
+    });
+  });
+
+  describe('unique titles', () => {
+    const duplicateMessage = 'Personal already has a task with this title. Use a different title.';
+
+    it('refuses a new task whose title is already used, and saves nothing', async () => {
+      const store = new LocalStorageTaskStore(browserStorage);
+      await store.create(personalTask);
+
+      const twin = buildTask({ id: 'p-2', title: '  buy   MILK ', workspaceId: 'personal' });
+      const error = await store.create(twin).catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(ValidationError);
+      expect((error as ValidationError).fieldErrors).toEqual({ title: duplicateMessage });
+      expect(await store.list('personal')).toEqual([personalTask]);
+    });
+
+    it('lets two simultaneous creates with the same title through only once', async () => {
+      const store = new LocalStorageTaskStore(browserStorage);
+      const results = await Promise.allSettled([
+        store.create(buildTask({ id: 'p-1', title: 'Same', workspaceId: 'personal' })),
+        store.create(buildTask({ id: 'p-2', title: 'Same', workspaceId: 'personal' })),
+      ]);
+
+      expect(results.map((result) => result.status).sort()).toEqual(['fulfilled', 'rejected']);
+      expect(await store.list('personal')).toHaveLength(1);
+    });
+
+    it('allows the same title in the other workspace', async () => {
+      const store = new LocalStorageTaskStore(browserStorage);
+      await store.create(personalTask);
+
+      await store.create(buildTask({ id: 't-9', title: 'Buy milk', workspaceId: 'team' }));
+
+      expect(await store.list('team')).toHaveLength(1);
+    });
+
+    it('refuses an update that renames a task to another one’s title', async () => {
+      const store = new LocalStorageTaskStore(browserStorage);
+      const other = buildTask({ id: 'p-2', title: 'Other', workspaceId: 'personal' });
+      await store.create(personalTask);
+      await store.create(other);
+
+      await expect(store.update({ ...other, title: 'buy milk' })).rejects.toBeInstanceOf(
+        ValidationError,
+      );
+      expect((await store.list('personal'))[1]).toEqual(other);
+    });
+
+    it('lets a task keep its own title when its other details change', async () => {
+      const store = new LocalStorageTaskStore(browserStorage);
+      await store.create(personalTask);
+
+      await store.update({ ...personalTask, title: 'BUY MILK', status: 'done' });
+
+      expect((await store.list('personal'))[0]).toMatchObject({
+        title: 'BUY MILK',
+        status: 'done',
+      });
+    });
+
+    it('keeps old tasks that already share a title completable and editable', async () => {
+      // Saved before this rule existed.
+      const first = buildTask({ id: 'p-1', title: 'test 2', workspaceId: 'personal' });
+      const second = buildTask({ id: 'p-2', title: 'test 2', workspaceId: 'personal' });
+      window.localStorage.setItem(storageKeyFor('personal'), JSON.stringify([first, second]));
+      const store = new LocalStorageTaskStore(browserStorage);
+
+      await store.update({ ...second, status: 'done' });
+      await store.update({ ...first, dueDate: '2026-12-31' });
+
+      expect(await store.list('personal')).toEqual([
+        { ...first, dueDate: '2026-12-31' },
+        { ...second, status: 'done' },
+      ]);
+    });
+
+    it('reports a full workspace before a repeated title', async () => {
+      const store = new LocalStorageTaskStore(browserStorage);
+      for (let index = 0; index < 5; index++) {
+        await store.create(
+          buildTask({ id: 'p-' + index, title: 'T' + index, workspaceId: 'personal' }),
+        );
+      }
+
+      await expect(
+        store.create(buildTask({ id: 'p-9', title: 'T0', workspaceId: 'personal' })),
+      ).rejects.toBeInstanceOf(TaskLimitError);
+    });
+
+    it('frees a title when its task is deleted', async () => {
+      const store = new LocalStorageTaskStore(browserStorage);
+      await store.create(personalTask);
+      await store.remove('personal', personalTask.id);
+
+      await store.create(buildTask({ id: 'p-2', title: 'Buy milk', workspaceId: 'personal' }));
+
+      expect(await store.list('personal')).toHaveLength(1);
     });
   });
 

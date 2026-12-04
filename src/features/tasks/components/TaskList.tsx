@@ -5,7 +5,10 @@ import type { Task } from '@/domain/task';
 import { TaskItem, type TaskItemProps } from './TaskItem';
 import { taskGridClasses } from './task-grid';
 
-/** The white card that holds the list, or whichever state replaces it. */
+/**
+ * Holds the list, or whichever state replaces it. On phones it is a white card of its own; from
+ * tablet up it sits inside the workspace card, which already has the border and shadow.
+ */
 export function TaskListCard({
   children,
   ref,
@@ -19,7 +22,7 @@ export function TaskListCard({
       ref={ref}
       tabIndex={-1}
       aria-label="Tasks"
-      className="border-border bg-surface overflow-hidden rounded-lg border shadow-xs outline-none"
+      className="border-border bg-surface overflow-hidden outline-none max-md:rounded-lg max-md:border max-md:shadow-xs"
     >
       {children}
     </section>
