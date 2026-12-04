@@ -31,8 +31,10 @@
   --color-surface: #ffffff; /* cards, list, dialogs, inputs */
   --color-surface-subtle: #fafafb; /* sidebar, table header, row hover */
   --color-sunken: #eef0f3; /* segmented track, To do badge */
+  --color-sunken-text: #444b59; /* text on the sunken background: To do badge, DEMO tag */
   --color-border: #e3e6eb;
   --color-border-strong: #cdd2da; /* inputs, secondary buttons */
+  --color-border-hover: #aeb5c1; /* input border on hover */
   --color-text: #14171f;
   --color-text-secondary: #4a5161;
   --color-text-tertiary: #646b7a;
@@ -48,6 +50,8 @@
   --color-error: #b42318;
   --color-error-bg: #fdedeb;
   --color-danger: #c9301f; /* destructive button fill */
+  --color-danger-hover: #b42318;
+  --color-danger-active: #9b1c13;
   --color-info: #0b66c2;
   --color-info-bg: #e8f1fb;
 
@@ -139,6 +143,31 @@
   /* Durations are used as plain utilities: duration-120 (fast), duration-160 (base), duration-220 (slow). */
   --ease-out: cubic-bezier(0.2, 0, 0, 1); /* anything entering */
   --ease-in: cubic-bezier(0.4, 0, 1, 1); /* anything leaving */
+
+  --animate-dialog-in: dialog-in 160ms var(--ease-out);
+  --animate-sheet-in: sheet-in 220ms var(--ease-out);
+  --animate-toast-in: toast-in 160ms var(--ease-out);
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+
+  @keyframes sheet-in {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
 }
 
 @layer base {
@@ -158,6 +187,15 @@
   :focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
+  }
+
+  /* Modal dialogs: dim the page behind (48% Ink) and stop it scrolling underneath. */
+  dialog::backdrop {
+    background: color-mix(in srgb, var(--color-text) 48%, transparent);
+  }
+
+  body:has(dialog[open]) {
+    overflow: hidden;
   }
 }
 
