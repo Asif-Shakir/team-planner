@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Eye } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -46,6 +46,7 @@ export function WorkspacePage({ workspaceId }: { workspaceId: WorkspaceId }) {
   const [sheetTask, setSheetTask] = useState<Task | null>(null);
   const [deleteTask, setDeleteTask] = useState<Task | null>(null);
   const [deleteError, setDeleteError] = useState<UserFacingError | null>(null);
+  const listRef = useRef<HTMLElement>(null);
 
   const { status, permissions } = tasks;
   const workspaceLabel = WORKSPACE_LABELS[workspaceId];
@@ -56,6 +57,34 @@ export function WorkspacePage({ workspaceId }: { workspaceId: WorkspaceId }) {
   // Tasks only load in the browser, so the clock is only read there. Reading it while the page
   // is prepared on the server would freeze one day into the page (Next rejects that).
   const today = ready ? toDateKey(new Date()) : '';
+
+  /**
+   * A closing dialog hands focus back to the button that opened it. But a task's buttons are
+   * replaced while it saves, and a deleted task's buttons are gone, so that button can be
+   * missing and focus would fall to the top of the page. Put it back on the same task's own
+   * button (`actions`, in order of preference: on phones only the More button is on screen),
+   * or on the list when the task no longer exists.
+   */
+  function keepFocus(taskId?: string, actions: string[] = []) {
+    requestAnimationFrame(() => {
+      const lost = () => !document.activeElement || document.activeElement === document.body;
+      if (!lost()) return;
+
+      const row = [
+        ...(listRef.current?.querySelectorAll<HTMLElement>('[data-task-id]') ?? []),
+      ].find((element) => element.dataset.taskId === taskId);
+      for (const action of actions) {
+        row?.querySelector<HTMLElement>(`[data-action="${action}"]`)?.focus();
+        if (!lost()) return;
+      }
+      listRef.current?.focus();
+    });
+  }
+
+  function closeForm() {
+    setForm(null);
+    keepFocus(form?.task?.id, ['edit', 'more']);
+  }
 
   function startAdding() {
     if (!permissions.create) return;
@@ -69,7 +98,7 @@ export function WorkspacePage({ workspaceId }: { workspaceId: WorkspaceId }) {
     const result = editing ? await tasks.update(editing, input) : await tasks.create(input);
 
     if (result.ok) {
-      setForm(null);
+      closeForm();
       toast.show({
         kind: 'success',
         title: editing ? 'Task updated' : 'Task created',
@@ -79,7 +108,7 @@ export function WorkspacePage({ workspaceId }: { workspaceId: WorkspaceId }) {
       });
     } else if (result.error.kind === 'limit') {
       // Another tab filled the workspace after this form opened.
-      setForm(null);
+      closeForm();
       openUpgrade(workspaceId);
     }
     return result;
@@ -102,6 +131,7 @@ export function WorkspacePage({ workspaceId }: { workspaceId: WorkspaceId }) {
   function closeDeleteDialog() {
     setDeleteTask(null);
     setDeleteError(null);
+    keepFocus(deleteTask?.id, ['delete', 'more']);
   }
 
   async function confirmDelete() {
@@ -157,7 +187,7 @@ export function WorkspacePage({ workspaceId }: { workspaceId: WorkspaceId }) {
       </div>
 
       <div className="max-md:order-4">
-        <TaskListCard>
+        <TaskListCard ref={listRef}>
           {status === 'loading' && <TaskListSkeleton />}
           {status === 'error' && (
             <LoadErrorState error={tasks.error} onRetry={() => void tasks.reload()} />
@@ -193,7 +223,7 @@ export function WorkspacePage({ workspaceId }: { workspaceId: WorkspaceId }) {
         open={form !== null}
         workspaceId={workspaceId}
         task={form?.task}
-        onClose={() => setForm(null)}
+        onClose={closeForm}
         onSubmit={submitForm}
       />
 

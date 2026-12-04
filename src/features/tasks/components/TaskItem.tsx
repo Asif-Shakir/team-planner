@@ -49,6 +49,7 @@ export function TaskItem({
 
   return (
     <li
+      data-task-id={task.id}
       aria-busy={busy || undefined}
       className={cn(
         'border-sunken bg-surface grid min-h-18 items-center gap-x-3 border-t pt-2 pr-1 pb-3 pl-1 first:border-t-0 md:min-h-14 md:py-0 md:pr-3 md:pl-4',
@@ -64,8 +65,13 @@ export function TaskItem({
           label={`Mark “${task.title}” as ${done ? 'not done' : 'done'}`}
           icon={pending === 'toggle' ? <Spinner /> : <StatusIcon status={task.status} />}
           size="responsive"
-          disabled={busy}
-          onClick={() => onToggle(task)}
+          // Not `disabled`: a button that is disabled while focused drops keyboard users out of
+          // the list. It stays focusable, announces itself as unavailable and ignores clicks.
+          aria-disabled={busy || undefined}
+          data-action="toggle"
+          onClick={() => {
+            if (!busy) onToggle(task);
+          }}
           className="row-span-2 row-start-1 self-start md:row-span-1 md:-ml-2 md:self-center lg:-ml-1.5"
         />
       ) : (
@@ -104,6 +110,7 @@ export function TaskItem({
             <IconButton
               label={`Edit “${task.title}”`}
               icon={<Pencil aria-hidden="true" />}
+              data-action="edit"
               onClick={() => onEdit(task)}
             />
           )}
@@ -112,6 +119,7 @@ export function TaskItem({
               label={`Delete “${task.title}”`}
               icon={<Trash2 aria-hidden="true" />}
               tone="danger"
+              data-action="delete"
               onClick={() => onDelete(task)}
             />
           )}
@@ -124,6 +132,7 @@ export function TaskItem({
           icon={<Ellipsis aria-hidden="true" />}
           size="lg"
           tooltip={false}
+          data-action="more"
           disabled={busy}
           onClick={() => onOpenActions(task)}
           className="col-start-3 row-span-2 row-start-1 self-start md:hidden"

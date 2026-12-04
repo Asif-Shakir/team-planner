@@ -98,9 +98,23 @@ describe('TaskItem', () => {
       renderItem({ pending: 'toggle' });
 
       expect(screen.getByRole('status')).toHaveTextContent('Saving…');
-      expect(screen.getByRole('button', { name: /^Mark/ })).toBeDisabled();
+      expect(screen.getByRole('button', { name: /^Mark/ })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
       expect(screen.queryByRole('button', { name: /^Edit/ })).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: /^More actions/ })).toBeDisabled();
+    });
+
+    it('keeps the toggle focusable, so keyboard users are not thrown out, but ignores clicks', async () => {
+      const { onToggle } = renderItem({ pending: 'toggle' });
+      const toggle = screen.getByRole('button', { name: /^Mark/ });
+
+      toggle.focus();
+      await userEvent.click(toggle);
+
+      expect(toggle).toHaveFocus();
+      expect(onToggle).not.toHaveBeenCalled();
     });
 
     it('says Deleting… while a task is being deleted', () => {

@@ -549,6 +549,104 @@ describe('WorkspacePage', () => {
     });
   });
 
+  describe('keyboard and focus', () => {
+    const list = () => screen.getByRole('region', { name: 'Tasks' });
+
+    it('opens the form with focus in Title and returns focus to Add task when it closes', async () => {
+      await setup({ tasks: ['One'] });
+      const add = screen.getAllByRole('button', { name: 'Add task' })[0];
+
+      add.focus();
+      await userEvent.keyboard('{Enter}');
+      expect(screen.getByLabelText(/^Title/)).toHaveFocus();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      expect(add).toHaveFocus();
+    });
+
+    it('returns focus to the Edit button after a task is edited', async () => {
+      await setup({ tasks: ['One'] });
+      screen.getByRole('button', { name: 'Edit “One”' }).focus();
+
+      await userEvent.keyboard('{Enter}');
+      await userEvent.click(screen.getByRole('button', { name: 'Update task' }));
+
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      // The row's buttons were replaced while it saved, so this is the new Edit button.
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Edit “One”' })).toHaveFocus());
+    });
+
+    it('moves focus to the list when the task that had it is deleted', async () => {
+      await setup({ tasks: ['Only'] });
+      screen.getByRole('button', { name: 'Delete “Only”' }).focus();
+
+      await userEvent.keyboard('{Enter}');
+      await userEvent.click(screen.getByRole('button', { name: 'Delete task' }));
+
+      await waitFor(() => expect(screen.queryByText('Only')).not.toBeInTheDocument());
+      await waitFor(() => expect(list()).toHaveFocus());
+    });
+
+    it('moves focus to the list when "Add your first task" is replaced by the list', async () => {
+      await setup();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Add your first task' }));
+      const dialog = await fillForm('First task');
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Save task' }));
+
+      await screen.findByText('First task');
+      await waitFor(() => expect(list()).toHaveFocus());
+    });
+
+    it('keeps focus on the toggle while a task is saving', async () => {
+      const gate = createGate();
+      await setup({ tasks: ['One'], gate });
+      const toggle = screen.getByRole('button', { name: 'Mark “One” as done' });
+      toggle.focus();
+      gate.hold();
+
+      await userEvent.keyboard('{Enter}');
+
+      expect(within(row('One')).getByRole('status')).toHaveTextContent('Saving…');
+      expect(toggle).toHaveFocus();
+
+      gate.release();
+      await waitFor(() => expect(within(row('One')).getByText('Done')).toBeInTheDocument());
+      expect(toggle).toHaveFocus();
+    });
+
+    it('reaches every control of a row with Tab, in reading order', async () => {
+      await setup({ tasks: ['One'] });
+
+      await userEvent.tab(); // the first control on the page is the Add task button
+      const order: Array<string | null> = [];
+      for (let step = 0; step < 12; step++) {
+        const name = document.activeElement?.getAttribute('aria-label');
+        if (name?.includes('“One”')) order.push(name);
+        await userEvent.tab();
+      }
+
+      expect(order.slice(0, 4)).toEqual([
+        'Mark “One” as done',
+        'Edit “One”',
+        'Delete “One”',
+        'More actions for “One”',
+      ]);
+    });
+  });
+
+  describe('long titles', () => {
+    const longTitle = 'x'.repeat(80);
+
+    it('shows an 80 character title without spaces on the row and in the delete question', async () => {
+      await setup({ tasks: [longTitle] });
+
+      expect(screen.getByText(longTitle)).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: `Delete “${longTitle}”` }));
+      expect(screen.getByRole('alertdialog')).toHaveTextContent(`“${longTitle}”`);
+    });
+  });
+
   it('keeps tasks after the page is opened again', async () => {
     const first = await setup();
     await addTask();

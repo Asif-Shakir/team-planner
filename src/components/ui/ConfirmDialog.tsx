@@ -61,7 +61,9 @@ export function ConfirmDialog({
         </span>
         <div>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription className="text-body mt-1.5">{description}</DialogDescription>
+          <DialogDescription className="text-body mt-1.5 wrap-break-word">
+            {description}
+          </DialogDescription>
         </div>
         {error && <InlineAlert title={error.title} message={error.message} />}
       </div>

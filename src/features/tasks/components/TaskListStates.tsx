@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { CircleAlert, Plus, RotateCw } from 'lucide-react';
+import { Plus, RotateCw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { ErrorPanel } from '@/components/ui/ErrorPanel';
 import { TASK_LIMIT } from '@/domain/task-limit';
 import type { UserFacingError } from '../user-facing-error';
 import { TASK_GRID_WITH_ACTIONS } from './task-grid';
@@ -131,22 +132,16 @@ export function LoadErrorState({
   onRetry: () => void;
 }) {
   return (
-    <div role="alert" className="flex flex-col items-center gap-4 px-6 py-12 text-center md:py-18">
-      <span className="bg-error-bg text-error grid size-12 place-items-center rounded-full">
-        <CircleAlert aria-hidden="true" className="size-6" />
-      </span>
-      <div className="max-w-95">
-        <h2 className="text-dialog-title text-text">
-          {error?.title ?? 'We couldn’t load your tasks'}
-        </h2>
-        <p className="text-body text-text-secondary mt-1.5">
-          {error?.message ??
-            'The request didn’t go through. Your tasks are safe. Check your connection and try again.'}
-        </p>
-      </div>
+    <ErrorPanel
+      title={error?.title ?? 'We couldn’t load your tasks'}
+      message={
+        error?.message ??
+        'The request didn’t go through. Your tasks are safe. Check your connection and try again.'
+      }
+    >
       <Button icon={<RotateCw aria-hidden="true" />} onClick={onRetry}>
         Retry
       </Button>
-    </div>
+    </ErrorPanel>
   );
 }

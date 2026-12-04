@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { cn } from '@/components/ui/cn';
 import type { TaskPermissions } from '@/domain/permissions';
 import type { Task } from '@/domain/task';
@@ -6,11 +6,20 @@ import { TaskItem, type TaskItemProps } from './TaskItem';
 import { taskGridClasses } from './task-grid';
 
 /** The white card that holds the list, or whichever state replaces it. */
-export function TaskListCard({ children }: { children: ReactNode }) {
+export function TaskListCard({
+  children,
+  ref,
+}: {
+  children: ReactNode;
+  /** Lets the page move focus here when a dialog closes and nothing is left to return to. */
+  ref?: Ref<HTMLElement>;
+}) {
   return (
     <section
+      ref={ref}
+      tabIndex={-1}
       aria-label="Tasks"
-      className="border-border bg-surface overflow-hidden rounded-lg border shadow-xs"
+      className="border-border bg-surface overflow-hidden rounded-lg border shadow-xs outline-none"
     >
       {children}
     </section>
