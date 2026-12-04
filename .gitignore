@@ -42,3 +42,6 @@ next-env.d.ts
 
 # local test logs
 /.logs/
+
+# generated source PDF (npm run pdf)
+/team-planner-source.pdf
