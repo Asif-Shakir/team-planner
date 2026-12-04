@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import { Button } from './Button';
 import { Dialog, DialogDescription, DialogTitle } from './Dialog';
+import { InlineAlert } from './InlineAlert';
 
 /**
  * Asks the user to confirm an action before it happens, such as deleting a task.
@@ -20,6 +21,7 @@ export function ConfirmDialog({
   cancelLabel = 'Cancel',
   tone = 'danger',
   loading = false,
+  error,
   icon = <TriangleAlert />,
 }: {
   open: boolean;
@@ -33,6 +35,8 @@ export function ConfirmDialog({
   cancelLabel?: string;
   tone?: 'danger' | 'primary';
   loading?: boolean;
+  /** Why the last attempt failed. The dialog stays open so the person can try again. */
+  error?: { title: string; message?: string } | null;
   icon?: ReactNode;
 }) {
   return (
@@ -59,6 +63,7 @@ export function ConfirmDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription className="text-body mt-1.5">{description}</DialogDescription>
         </div>
+        {error && <InlineAlert title={error.title} message={error.message} />}
       </div>
       <div className="flex flex-col-reverse gap-2 px-6 pb-6 md:flex-row md:justify-end">
         <Button

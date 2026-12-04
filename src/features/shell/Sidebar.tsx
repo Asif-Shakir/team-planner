@@ -2,12 +2,15 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { CircleArrowUp } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
+import { Button } from '@/components/ui/Button';
 import { cn } from '@/components/ui/cn';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { TASK_LIMIT } from '@/domain/task-limit';
 import { WORKSPACE_IDS, WORKSPACE_LABELS, type WorkspaceId } from '@/domain/workspace';
 import { useWorkspaceTasks } from '@/features/tasks/hooks/useWorkspaceTasks';
+import { useUpgrade } from '@/features/tasks/UpgradeProvider';
 import { WORKSPACE_META } from '@/features/tasks/workspace-meta';
 import { Logo } from './Logo';
 
@@ -19,6 +22,9 @@ import { Logo } from './Logo';
  */
 export function Sidebar() {
   const pathname = usePathname();
+  const { openUpgrade } = useUpgrade();
+  // The plan card upgrades the workspace being viewed. Elsewhere it falls back to Personal.
+  const current = WORKSPACE_IDS.find((id) => WORKSPACE_META[id].href === pathname) ?? 'personal';
 
   return (
     <aside className="border-border bg-surface-subtle sticky top-0 hidden h-dvh shrink-0 flex-col gap-6 border-r px-3 pt-4 pb-3 md:flex md:w-18 lg:w-60">
@@ -43,12 +49,20 @@ export function Sidebar() {
       </nav>
 
       <div className="mt-auto flex flex-col gap-3">
-        {/* The Upgrade button joins this card in Step 7, together with the dialog it opens. */}
         <div className="border-border bg-surface hidden flex-col gap-0.5 rounded-md border p-3 lg:flex">
           <span className="text-body-sm text-text font-semibold">Free plan</span>
           <span className="text-label text-text-secondary font-normal">
             Up to {TASK_LIMIT} tasks in each workspace.
           </span>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<CircleArrowUp aria-hidden="true" />}
+            onClick={() => openUpgrade(current)}
+            className="mt-2.5 w-full"
+          >
+            Upgrade plan
+          </Button>
         </div>
 
         {/* Who is signed in. There are no accounts in this app, so this is not a menu. */}

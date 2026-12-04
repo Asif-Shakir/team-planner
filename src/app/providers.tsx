@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { ToastProvider } from '@/components/ui/Toast';
 import { TaskPlannerProvider } from '@/features/tasks/TaskPlannerProvider';
+import { UpgradeProvider } from '@/features/tasks/UpgradeProvider';
 
 /**
  * Everything that must outlive a page change. Because it sits above the pages, moving between
@@ -11,7 +12,9 @@ import { TaskPlannerProvider } from '@/features/tasks/TaskPlannerProvider';
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <TaskPlannerProvider>
-      <ToastProvider>{children}</ToastProvider>
+      <ToastProvider>
+        <UpgradeProvider>{children}</UpgradeProvider>
+      </ToastProvider>
     </TaskPlannerProvider>
   );
 }

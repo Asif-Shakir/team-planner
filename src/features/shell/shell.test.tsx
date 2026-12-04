@@ -1,4 +1,5 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { buildTask } from '@/test/fixtures';
 import { renderWithPlanner } from '@/test/render-with-planner';
 import { createTestPlanner } from '@/test/test-planner';
@@ -73,6 +74,31 @@ describe('Sidebar', () => {
     expect(screen.getAllByText('–/5')).toHaveLength(1); // Personal
   });
 
+  it.each([
+    ['/personal', 'Personal', 1],
+    ['/team', 'Team', 3],
+  ])(
+    'opens the Upgrade dialog for the workspace being viewed (%s)',
+    async (pathname, name, count) => {
+      navigation.pathname = pathname;
+      const planner = createTestPlanner();
+      for (let index = 0; index < count; index++) {
+        await planner.store.create(
+          buildTask({ id: `${name}-${index}`, workspaceId: name === 'Team' ? 'team' : 'personal' }),
+        );
+      }
+      renderWithPlanner(<Sidebar />, planner);
+      await screen.findByText(`${count}/5`);
+
+      await userEvent.click(screen.getByRole('button', { name: 'Upgrade plan' }));
+
+      const dialog = await screen.findByRole('dialog', { name: 'Upgrade your plan' });
+      expect(dialog).toHaveTextContent(`Your ${name} workspace has ${count} of 5 tasks`);
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Not now' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    },
+  );
+
   it('describes the plan limit and who is signed in', () => {
     renderWithPlanner(<Sidebar />);
     expect(screen.getByText('Free plan')).toBeInTheDocument();
@@ -82,7 +108,10 @@ describe('Sidebar', () => {
 
   it('has no control that does nothing: the profile is not a button', () => {
     renderWithPlanner(<Sidebar />);
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    // The only button is Upgrade plan, which opens the Upgrade dialog.
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Upgrade plan',
+    ]);
   });
 });
 
