@@ -1,7 +1,8 @@
 import { SegmentedControl, type SegmentedItem } from '@/components/ui/SegmentedControl';
-import { TASK_STATUS_LABELS, TASK_STATUSES, type Task, type TaskStatus } from '@/domain/task';
+import { TASK_STATUS_LABELS, type Task } from '@/domain/task';
+import { TASK_FILTERS, type TaskFilter } from '@/domain/task-filter';
 
-export type StatusFilterValue = 'all' | TaskStatus;
+export type StatusFilterValue = TaskFilter;
 
 /** Counts per filter, or undefined while the tasks have not loaded yet. */
 export function countByFilter(tasks: readonly Task[]): Record<StatusFilterValue, number> {
@@ -27,8 +28,7 @@ export function StatusFilter({
   /** Leave out until the tasks are loaded, so a wrong 0 is never shown. */
   counts?: Record<StatusFilterValue, number>;
 }) {
-  const filters: StatusFilterValue[] = ['all', ...TASK_STATUSES];
-  const items: SegmentedItem<StatusFilterValue>[] = filters.map((filter) => ({
+  const items: SegmentedItem<StatusFilterValue>[] = TASK_FILTERS.map((filter) => ({
     value: filter,
     label: filterLabel(filter),
     count: counts?.[filter],

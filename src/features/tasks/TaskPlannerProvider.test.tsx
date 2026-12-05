@@ -17,7 +17,13 @@ async function setup(options: { role?: 'owner' | 'member' | 'guest'; teamTasks?:
   }
 
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <TaskPlannerProvider dependencies={{ service: planner.service, roleStore: planner.roleStore }}>
+    <TaskPlannerProvider
+      dependencies={{
+        service: planner.service,
+        roleStore: planner.roleStore,
+        filterStores: planner.filterStores,
+      }}
+    >
       {children}
     </TaskPlannerProvider>
   );

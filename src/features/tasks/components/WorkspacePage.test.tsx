@@ -661,4 +661,38 @@ describe('WorkspacePage', () => {
 
     expect(await screen.findByText('Write report')).toBeInTheDocument();
   });
+  describe('choices that survive leaving the page', () => {
+    const tab = (name: RegExp) => screen.getByRole('tab', { name });
+
+    it('keeps the status filter and the role of each workspace after visiting the other', async () => {
+      const team = await setup({ workspace: 'team', tasks: ['Ship it', 'Plan it'] });
+      await userEvent.click(tab(/^Doing/));
+      await userEvent.click(screen.getByRole('radio', { name: 'Guest' }));
+      team.unmount();
+
+      // Personal has its own filter, still on All.
+      const personal = renderWithPlanner(<WorkspacePage workspaceId="personal" />, team.planner);
+      await screen.findByRole('heading', { level: 1, name: 'Personal' });
+      expect(tab(/^All/)).toHaveAttribute('aria-selected', 'true');
+      await userEvent.click(tab(/^Done/));
+      personal.unmount();
+
+      // Back in Team, both choices are as they were left.
+      renderWithPlanner(<WorkspacePage workspaceId="team" />, team.planner);
+      await screen.findByRole('radiogroup', { name: 'Viewing as role' });
+      expect(tab(/^Doing/)).toHaveAttribute('aria-selected', 'true');
+      expect(screen.getByRole('radio', { name: 'Guest' })).toBeChecked();
+    });
+
+    it('also keeps the status filter after a refresh', async () => {
+      const first = await setup({ tasks: ['Write report'] });
+      await userEvent.click(tab(/^Done/));
+      first.unmount();
+
+      // A new planner over the same browser storage is what a refresh gives.
+      renderWithPlanner(<WorkspacePage workspaceId="personal" />);
+      await screen.findByRole('tab', { name: /^Done/ });
+      expect(tab(/^Done/)).toHaveAttribute('aria-selected', 'true');
+    });
+  });
 });

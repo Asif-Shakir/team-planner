@@ -15,7 +15,13 @@ slow (1 second) and fails one request in five, so the loading, error and retry s
   once in a workspace (capital letters and extra spaces are ignored), but Personal and Team may
   each have a task with the same title. The due date is chosen in a calendar built for the app
   (keyboard friendly, opens on today for a new task) and cannot be a day that has already gone;
-  a task that is already overdue can still be edited and completed.
+  a task that is already overdue can still be edited and completed. The chosen filter (and the
+  role in Team) is remembered per workspace: it is still there after visiting the other
+  workspace, and after a refresh.
+- **Header and theme.** A header runs across every page with the app name on the left and, on
+  the right, a light/dark switch and who is signed in (name and email). The theme follows the
+  system setting until you choose one, and then your choice is remembered. It is applied before
+  the page is drawn, so there is no flash of the wrong theme.
 - **Roles, Team workspace only.** A role selector sits at the top of Team.
 
   | Role   | View | Add | Edit | Complete | Delete |
@@ -77,7 +83,7 @@ Four layers. Each one only knows about the ones below it.
  components/ui        Button, Dialog, Toast ...     looks only, no task knowledge
         ▲
  features/tasks       screens, hooks, task service  what the user does
- features/shell       sidebar, mobile header, page frame
+ features/shell       header, theme, sidebar, mobile nav, page frame
         │ uses
         ▼
  data                 fake API ──wraps──▶ localStorage store
@@ -116,11 +122,14 @@ Four layers. Each one only knows about the ones below it.
 
 ### Where the data lives
 
-| Key                              | Holds                          |
-| -------------------------------- | ------------------------------ |
-| `team-planner:v1:tasks:personal` | The Personal workspace's tasks |
-| `team-planner:v1:tasks:team`     | The Team workspace's tasks     |
-| `team-planner:v1:role`           | The role chosen in Team        |
+| Key                               | Holds                          |
+| --------------------------------- | ------------------------------ |
+| `team-planner:v1:tasks:personal`  | The Personal workspace's tasks |
+| `team-planner:v1:tasks:team`      | The Team workspace's tasks     |
+| `team-planner:v1:role`            | The role chosen in Team        |
+| `team-planner:v1:filter:personal` | The status filter in Personal  |
+| `team-planner:v1:filter:team`     | The status filter in Team      |
+| `team-planner:v1:theme`           | `light` or `dark`              |
 
 Data read from storage is checked with Zod. Corrupt or missing data, or storage that is blocked,
 never crashes the app: it starts empty and logs a warning. To reset the app, clear these keys in
@@ -137,10 +146,10 @@ src/
   app/                 routes: / (redirects), /personal, /team, error and not-found pages,
                        providers, global styles and design tokens
   domain/              task, due dates, schema, permissions, limit, errors, workspaces
-  data/                repository contract, localStorage store, fake API, role store
+  data/                repository contract, localStorage store, fake API, remembered settings
   features/
     tasks/             task service, hooks, providers, and the task screens
-    shell/             app frame: sidebar, mobile header, skip link
+    shell/             app frame: header, theme, sidebar, mobile nav, skip link
   components/ui/       generic building blocks
   test/                shared test helpers (fixtures, render helper, in-memory planner)
 scripts/
@@ -152,8 +161,9 @@ Tests sit next to the file they test (`*.test.ts` and `*.test.tsx`).
 
 ## Responsive layout and accessibility
 
-- One page structure, adapted with CSS breakpoints: a sidebar on desktop (1024px and up), an
-  icon rail on tablet, and an app bar with a workspace switch on phones. On tablet and desktop the
+- One page structure, adapted with CSS breakpoints: a header on every size, then a sidebar on desktop
+  (1024px and up, with the plan card and Upgrade button at the bottom), an icon rail on tablet
+  and a workspace switch under the header on phones. On tablet and desktop the
   title, role panel, filters and list share one card. On phones they stack on the page
   background and each task is its own card, and dialogs become bottom sheets. Checked from 320px to 1280px with no horizontal
   scroll.

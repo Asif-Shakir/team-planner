@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { CircleArrowUp } from 'lucide-react';
-import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/components/ui/cn';
 import { Tooltip } from '@/components/ui/Tooltip';
@@ -12,13 +11,12 @@ import { WORKSPACE_IDS, WORKSPACE_LABELS, type WorkspaceId } from '@/domain/work
 import { useWorkspaceTasks } from '@/features/tasks/hooks/useWorkspaceTasks';
 import { useUpgrade } from '@/features/tasks/UpgradeProvider';
 import { WORKSPACE_META } from '@/features/tasks/workspace-meta';
-import { Logo } from './Logo';
 
 /**
- * Navigation on tablet and desktop. One element that changes shape instead of two copies:
- * a 72px icon rail on tablets (labels become tooltips, counts become a small badge) and a
- * 240px sidebar with labels, counts and the plan card from 1024px up. Hidden on phones,
- * where MobileHeader takes over.
+ * Navigation on tablet and desktop, under the header. One element that changes shape instead of
+ * two copies: a 72px icon rail on tablets (labels become tooltips, counts become a small badge,
+ * the plan card becomes an upgrade button) and a 240px sidebar with labels, counts and the plan
+ * card from 1024px up. Hidden on phones, where MobileNav takes over.
  */
 export function Sidebar() {
   const pathname = usePathname();
@@ -27,14 +25,7 @@ export function Sidebar() {
   const current = WORKSPACE_IDS.find((id) => WORKSPACE_META[id].href === pathname) ?? 'personal';
 
   return (
-    <aside className="border-border bg-surface-subtle sticky top-0 hidden h-dvh shrink-0 flex-col gap-6 border-r px-3 pt-4 pb-3 md:flex md:w-18 lg:w-60">
-      <div className="flex h-9 items-center gap-2.5 px-2 md:justify-center lg:justify-start">
-        <Logo className="shrink-0" />
-        <span className="hidden text-[15px] leading-5 font-semibold tracking-[-0.01em] lg:inline">
-          Team Planner
-        </span>
-      </div>
-
+    <aside className="border-border bg-surface-subtle sticky top-14 hidden h-[calc(100dvh-3.5rem)] shrink-0 flex-col gap-6 border-r px-3 pt-5 pb-3 md:flex md:w-18 lg:w-60">
       <nav aria-label="Workspaces" className="flex flex-col gap-0.5">
         <span className="text-overline text-text-tertiary hidden px-2.5 pb-1.5 uppercase lg:block">
           Workspaces
@@ -48,35 +39,28 @@ export function Sidebar() {
         ))}
       </nav>
 
-      <div className="mt-auto flex flex-col gap-3">
-        <div className="border-border bg-surface hidden flex-col gap-0.5 rounded-md border p-3 lg:flex">
-          <span className="text-body-sm text-text font-semibold">Free plan</span>
-          <span className="text-label text-text-secondary font-normal">
-            Up to {TASK_LIMIT} tasks in each workspace.
-          </span>
+      {/* The plan. A card on desktop; on the rail only the upgrade button, as an icon. */}
+      <div className="border-border bg-surface lg:bg-surface mt-auto flex flex-col gap-0.5 md:items-center md:border-0 md:bg-transparent lg:items-stretch lg:rounded-md lg:border lg:p-3">
+        <span className="text-body-sm text-text hidden font-semibold lg:block">Free plan</span>
+        <span className="text-label text-text-secondary hidden font-normal lg:block">
+          Up to {TASK_LIMIT} tasks in each workspace.
+        </span>
+        <Tooltip
+          label="Upgrade plan"
+          side="right"
+          className="lg:w-full"
+          bubbleClassName="lg:hidden"
+        >
           <Button
             variant="secondary"
             size="sm"
             icon={<CircleArrowUp aria-hidden="true" />}
             onClick={() => openUpgrade(current)}
-            className="mt-2.5 w-full"
+            className="md:size-10 md:px-0 lg:mt-2.5 lg:h-8 lg:w-full lg:px-3"
           >
-            Upgrade plan
+            <span className="sr-only lg:not-sr-only">Upgrade plan</span>
           </Button>
-        </div>
-
-        {/* Who is signed in. There are no accounts in this app, so this is not a menu. */}
-        <div className="border-border flex items-center gap-2.5 border-t p-2 pt-3 md:justify-center lg:justify-start">
-          <Avatar initials="SR" />
-          <span className="min-w-0 flex-col lg:flex">
-            <span className="lg:text-body-sm sr-only lg:not-sr-only lg:font-semibold">
-              Sam Rivera
-            </span>
-            <span className="text-label text-text-tertiary hidden truncate font-normal lg:block">
-              sam@example.com
-            </span>
-          </span>
-        </div>
+        </Tooltip>
       </div>
     </aside>
   );

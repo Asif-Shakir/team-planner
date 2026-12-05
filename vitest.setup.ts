@@ -37,4 +37,5 @@ HTMLElement.prototype.hidePopover = function hidePopover(this: HTMLElement) {
 afterEach(() => {
   vi.restoreAllMocks();
   window.localStorage.clear();
+  delete document.documentElement.dataset.theme;
 });

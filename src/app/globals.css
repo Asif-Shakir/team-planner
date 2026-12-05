@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* Lets `dark:` utilities (used for a few icons) follow the theme chosen in the header. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 /*
  * Design tokens for Team Planner.
  *
@@ -41,6 +44,7 @@
   --color-text-disabled: #9aa1ae; /* disabled labels only */
   --color-skeleton: #e9ebef;
   --color-white: #ffffff;
+  --color-overlay: rgb(20 23 31 / 0.48); /* dims the page behind a dialog */
 
   /* Semantic: text colour plus its tinted background. Solid fills are icons and Danger only. */
   --color-success: #0f7a4d;
@@ -170,6 +174,48 @@
   }
 }
 
+/*
+ * Dark theme: the same token names with dark values, switched on by data-theme="dark" on <html>
+ * (set by the toggle in the header, and before first paint by a small script in the page head).
+ * It sits outside any layer so it wins over the light values above. Every text pair is checked
+ * for contrast in design-tokens.test.ts, for both themes.
+ */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-primary: #5568f0;
+  --color-primary-hover: #4a5de6;
+  --color-primary-active: #4053d9;
+  --color-primary-text: #aab4ff;
+  --color-primary-subtle: #1e2447;
+  --color-primary-border: #3a4590;
+  --color-secondary: #323b50;
+
+  --color-bg: #0d1015;
+  --color-surface: #151a21;
+  --color-surface-subtle: #1a1f27;
+  --color-sunken: #222836;
+  --color-sunken-text: #c9cfdb;
+  --color-border: #262d3a;
+  --color-border-strong: #3b4455;
+  --color-border-hover: #5a6479;
+  --color-text: #eef0f4;
+  --color-text-secondary: #b7bdc9;
+  --color-text-tertiary: #939cac;
+  --color-text-disabled: #5f6878;
+  --color-skeleton: #222836;
+  --color-overlay: rgb(0 0 0 / 0.64);
+
+  --color-success: #4cc38a;
+  --color-success-bg: #11291f;
+  --color-warning: #f2a63b;
+  --color-warning-bg: #33240d;
+  --color-error: #ff8c84;
+  --color-error-bg: #36191a;
+  --color-info: #6db3f2;
+  --color-info-bg: #10273d;
+}
+
 @layer base {
   html {
     background: var(--color-bg);
@@ -189,9 +235,9 @@
     outline-offset: 2px;
   }
 
-  /* Modal dialogs: dim the page behind (48% Ink) and stop it scrolling underneath. */
+  /* Modal dialogs: dim the page behind and stop it scrolling underneath. */
   dialog::backdrop {
-    background: color-mix(in srgb, var(--color-text) 48%, transparent);
+    background: var(--color-overlay);
   }
 
   body:has(dialog[open]) {

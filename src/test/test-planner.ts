@@ -1,6 +1,7 @@
 import { FakeTaskApi } from '@/data/fake-task-api';
 import type { KeyValueStorage } from '@/data/key-value-storage';
 import { LocalStorageTaskStore } from '@/data/local-storage-task-store';
+import { createFilterStores } from '@/data/filter-store';
 import { createRoleStore } from '@/data/role-store';
 import { TaskService } from '@/features/tasks/task-service';
 
@@ -37,6 +38,7 @@ export function createTestPlanner(options: TestPlannerOptions = {}) {
     service,
     store,
     roleStore: createRoleStore(browserStorage),
+    filterStores: createFilterStores(browserStorage),
     /** Makes the next `count` requests fail. After that, requests succeed again. */
     failNext(count = 1) {
       outcomes.push(...Array<number>(count).fill(0));

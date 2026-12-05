@@ -3,8 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { buildTask } from '@/test/fixtures';
 import { renderWithPlanner } from '@/test/render-with-planner';
 import { createTestPlanner } from '@/test/test-planner';
+import { AppHeader } from './AppHeader';
 import { AppShell } from './AppShell';
-import { MobileHeader } from './MobileHeader';
+import { MobileNav } from './MobileNav';
 import { Sidebar } from './Sidebar';
 
 const navigation = vi.hoisted(() => ({ pathname: '/personal' }));
@@ -103,26 +104,74 @@ describe('Sidebar', () => {
     },
   );
 
-  it('describes the plan limit and who is signed in', () => {
+  it('describes the plan limit at the bottom, where the profile used to be', () => {
     renderWithPlanner(<Sidebar />);
     expect(screen.getByText('Free plan')).toBeInTheDocument();
     expect(screen.getByText('Up to 5 tasks in each workspace.')).toBeInTheDocument();
-    expect(screen.getByText('Sam Rivera')).toBeInTheDocument();
+    // The plan card is the last thing in the sidebar.
+    const aside = screen.getByRole('complementary');
+    expect(aside.lastElementChild).toHaveTextContent('Free plan');
   });
 
-  it('has no control that does nothing: the profile is not a button', () => {
+  it('no longer shows who is signed in (that lives in the header)', () => {
     renderWithPlanner(<Sidebar />);
-    // The only button is Upgrade plan, which opens the Upgrade dialog.
+    expect(screen.queryByText('Sam Rivera')).not.toBeInTheDocument();
+    expect(screen.queryByText('sam@example.com')).not.toBeInTheDocument();
+  });
+
+  it('has no control that does nothing: the only button is Upgrade plan', () => {
+    renderWithPlanner(<Sidebar />);
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
       'Upgrade plan',
     ]);
   });
 });
 
-describe('MobileHeader', () => {
+describe('AppHeader', () => {
+  it('names the app', () => {
+    renderWithPlanner(<AppHeader />);
+    expect(screen.getByRole('banner')).toHaveTextContent('Team Planner');
+  });
+
+  it('shows who is signed in, with name and email', () => {
+    renderWithPlanner(<AppHeader />);
+    const header = screen.getByRole('banner');
+    expect(within(header).getByText('Sam Rivera')).toBeInTheDocument();
+    expect(within(header).getByText('sam@example.com')).toBeInTheDocument();
+  });
+
+  describe('theme toggle', () => {
+    it('starts light and offers dark', () => {
+      renderWithPlanner(<AppHeader />);
+      expect(screen.getByRole('button', { name: 'Switch to dark mode' })).toBeInTheDocument();
+    });
+
+    it('switches the page to dark and back, and says what the next press does', async () => {
+      renderWithPlanner(<AppHeader />);
+
+      await userEvent.click(screen.getByRole('button', { name: 'Switch to dark mode' }));
+      expect(document.documentElement.dataset.theme).toBe('dark');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Switch to light mode' }));
+      expect(document.documentElement.dataset.theme).toBe('light');
+      expect(screen.getByRole('button', { name: 'Switch to dark mode' })).toBeInTheDocument();
+    });
+
+    it('remembers the choice for the next visit', async () => {
+      const first = renderWithPlanner(<AppHeader />);
+      await userEvent.click(screen.getByRole('button', { name: 'Switch to dark mode' }));
+      first.unmount();
+
+      renderWithPlanner(<AppHeader />);
+      expect(screen.getByRole('button', { name: 'Switch to light mode' })).toBeInTheDocument();
+    });
+  });
+});
+
+describe('MobileNav', () => {
   it('is a switch between the two workspaces, each its own link', () => {
     navigation.pathname = '/team';
-    renderWithPlanner(<MobileHeader />);
+    renderWithPlanner(<MobileNav />);
 
     const nav = screen.getByRole('navigation', { name: 'Workspaces' });
 
@@ -132,11 +181,6 @@ describe('MobileHeader', () => {
       'href',
       '/personal',
     );
-  });
-
-  it('names the app', () => {
-    renderWithPlanner(<MobileHeader />);
-    expect(screen.getByText('Team Planner')).toBeInTheDocument();
   });
 });
 

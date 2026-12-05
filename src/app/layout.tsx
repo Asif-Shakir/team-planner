@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
+import { THEME_INIT_SCRIPT } from '@/data/theme-store';
 import { AppShell } from '@/features/shell/AppShell';
 import { Providers } from './providers';
 import './globals.css';
@@ -19,7 +20,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased`}>
+    // The theme is set on <html> by the script below before the page is drawn, so the server's
+    // HTML and the browser's differ in that one attribute on purpose.
+    <html lang="en" className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-full">
         <Providers>
           <AppShell>{children}</AppShell>

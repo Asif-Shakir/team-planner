@@ -8,6 +8,7 @@ import { useToast } from '@/components/ui/Toast';
 import { toDateKey } from '@/domain/due-date';
 import type { Task, TaskInput } from '@/domain/task';
 import { WORKSPACE_LABELS, type WorkspaceId } from '@/domain/workspace';
+import { useWorkspaceFilter } from '../hooks/useWorkspaceFilter';
 import { useWorkspaceTasks } from '../hooks/useWorkspaceTasks';
 import { useTaskPlanner } from '../TaskPlannerProvider';
 import type { UserFacingError } from '../user-facing-error';
@@ -15,7 +16,7 @@ import { useUpgrade } from '../UpgradeProvider';
 import { AddTaskButton, FloatingAddTaskButton } from './AddTaskButton';
 import { CapacityMeter } from './CapacityMeter';
 import { RolePanel } from './RolePanel';
-import { countByFilter, filterLabel, StatusFilter, type StatusFilterValue } from './StatusFilter';
+import { countByFilter, filterLabel, StatusFilter } from './StatusFilter';
 import { TaskActionSheet } from './TaskActionSheet';
 import { TaskFormDialog } from './TaskFormDialog';
 import { TaskList, TaskListCard } from './TaskList';
@@ -41,7 +42,8 @@ export function WorkspacePage({ workspaceId }: { workspaceId: WorkspaceId }) {
   const { openUpgrade } = useUpgrade();
   const toast = useToast();
 
-  const [filter, setFilter] = useState<StatusFilterValue>('all');
+  // Kept above the pages and saved, so it survives visiting the other workspace and a refresh.
+  const [filter, setFilter] = useWorkspaceFilter(workspaceId);
   const [form, setForm] = useState<FormTarget>(null);
   const [sheetTask, setSheetTask] = useState<Task | null>(null);
   const [deleteTask, setDeleteTask] = useState<Task | null>(null);
