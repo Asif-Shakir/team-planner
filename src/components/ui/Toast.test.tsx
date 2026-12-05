@@ -1,10 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { ToastProvider, useToast, type ToastOptions } from './Toast';
 
-// These tests use fireEvent, not user-event: with fake timers, user-event's async waiting
-// never completes under Vitest, and fireEvent is synchronous and exact about time.
-
-/** A button that shows a toast when clicked. */
 function Trigger({ options, label = 'Show' }: { options: ToastOptions; label?: string }) {
   const toast = useToast();
   return (

@@ -2,19 +2,15 @@ import type { Task } from '@/domain/task';
 import { WORKSPACE_IDS, type WorkspaceId } from '@/domain/workspace';
 import type { UserFacingError } from '../user-facing-error';
 
-/** What is currently happening to a single task. At most one thing at a time per task. */
 export type PendingAction = 'update' | 'toggle' | 'delete';
 
 export interface WorkspaceTasksState {
   status: 'loading' | 'ready' | 'error';
   tasks: readonly Task[];
-  /** Set when `status` is `error`: why the list could not be loaded. */
   error: UserFacingError | null;
-  /** Tasks with a request in flight, by task id. Their controls are locked meanwhile. */
   pending: Readonly<Record<string, PendingAction>>;
 }
 
-/** Personal and Team are tracked side by side, because the sidebar shows both counts. */
 export type TaskBoardState = Readonly<Record<WorkspaceId, WorkspaceTasksState>>;
 
 export type TaskBoardAction =
@@ -38,19 +34,12 @@ export const initialTaskBoardState: TaskBoardState = Object.fromEntries(
   WORKSPACE_IDS.map((id) => [id, initialWorkspaceState]),
 ) as Record<WorkspaceId, WorkspaceTasksState>;
 
-/**
- * Every change is described as a small step that only touches what it names, and each
- * step is applied to the latest state rather than to a snapshot taken earlier. So when
- * several requests finish in any order, none of them can undo another's result.
- */
 export function taskBoardReducer(state: TaskBoardState, action: TaskBoardAction): TaskBoardState {
   switch (action.type) {
     case 'load-started':
       return patch(state, action.workspaceId, { status: 'loading', error: null });
 
     case 'load-succeeded':
-      // A load that finishes after the workspace is no longer loading is a stale duplicate.
-      // Ignoring it stops an old list from wiping out newer changes.
       if (state[action.workspaceId].status !== 'loading') return state;
       return patch(state, action.workspaceId, {
         status: 'ready',

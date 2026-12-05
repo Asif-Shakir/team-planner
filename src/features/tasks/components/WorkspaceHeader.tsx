@@ -3,7 +3,6 @@ import { AvatarStack } from '@/components/ui/Avatar';
 import { WORKSPACE_LABELS, type WorkspaceId } from '@/domain/workspace';
 import { TEAM_MEMBERS, WORKSPACE_META } from '../workspace-meta';
 
-/** The title block at the top of a workspace page, with room on the right for its main action. */
 export function WorkspaceHeader({
   workspaceId,
   actions,

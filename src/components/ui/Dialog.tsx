@@ -13,7 +13,6 @@ import { X } from 'lucide-react';
 import { cn } from './cn';
 import { IconButton } from './IconButton';
 
-/** Widest the dialog gets on tablet and desktop: form 480, upgrade 440, confirm 420. */
 export type DialogSize = 'form' | 'upgrade' | 'confirm';
 
 const widths: Record<DialogSize, string> = {
@@ -39,30 +38,14 @@ function useDialogContext(): DialogContextValue {
 
 export interface DialogProps {
   open: boolean;
-  /** Called when the user asks to close: Esc, the close button or a click outside. */
   onClose: () => void;
   size?: DialogSize;
-  /**
-   * What the dialog becomes on phones. A `sheet` slides up from the bottom (forms), `center`
-   * stays a centred card (confirmations). From tablets up it is always centred.
-   */
   mobile?: 'sheet' | 'center';
-  /** `alertdialog` is for confirmations that interrupt the user. */
   role?: 'dialog' | 'alertdialog';
-  /** Set to false while a request is running, so it cannot be dismissed half way. */
   dismissible?: boolean;
   children: ReactNode;
 }
 
-/**
- * A modal built on the native <dialog> element. The browser provides what is hard to get
- * right by hand: focus moves in and is trapped, Tab cannot reach the page behind, and focus
- * returns to the button that opened it. This component adds the design and a controlled
- * `open` prop; the parent decides when it closes.
- *
- * Compose it with DialogHeader, DialogBody and DialogFooter (or DialogTitle and
- * DialogDescription for a custom layout).
- */
 export function Dialog({
   open,
   onClose,
@@ -82,8 +65,6 @@ export function Dialog({
     if (!element) return;
     if (open && !element.open) {
       element.showModal();
-      // React does not write the HTML autofocus attribute, so the browser would focus the
-      // first control (the Close button). Content can opt in to a better starting point.
       element.querySelector<HTMLElement>('[data-autofocus]')?.focus();
     }
     if (!open && element.open) element.close();
@@ -93,8 +74,6 @@ export function Dialog({
     if (dismissible) onClose();
   }
 
-  // A click only counts as "outside" when it both started and ended on the backdrop. Otherwise
-  // selecting text in a field and letting go outside the dialog would close it.
   function handleMouseDown(event: MouseEvent<HTMLDialogElement>) {
     pressStartedOnBackdrop.current = event.target === event.currentTarget;
   }
@@ -113,12 +92,10 @@ export function Dialog({
         aria-describedby={descriptionId}
         onMouseDown={handleMouseDown}
         onClick={handleClick}
-        // Esc. Stop the browser closing it itself: the parent owns the open state.
         onCancel={(event) => {
           event.preventDefault();
           requestClose();
         }}
-        // The browser closed it anyway (for example Esc pressed twice). Keep the parent in step.
         onClose={() => open && onClose()}
         className={cn(
           'bg-surface text-text m-auto w-[calc(100%-3rem)] overflow-hidden rounded-xl border-0 p-0 text-left shadow-lg',
@@ -164,7 +141,6 @@ export function DialogDescription({
   );
 }
 
-/** Title, optional description and the close button. */
 export function DialogHeader({ title, description }: { title: string; description?: string }) {
   const { close, dismissible } = useDialogContext();
   return (
@@ -185,7 +161,6 @@ export function DialogHeader({ title, description }: { title: string; descriptio
   );
 }
 
-/** The scrolling middle. Long content scrolls here while the header and footer stay visible. */
 export function DialogBody({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div className={cn('min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-6', className)}>{children}</div>

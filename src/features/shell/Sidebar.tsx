@@ -12,16 +12,9 @@ import { useWorkspaceTasks } from '@/features/tasks/hooks/useWorkspaceTasks';
 import { useUpgrade } from '@/features/tasks/UpgradeProvider';
 import { WORKSPACE_META } from '@/features/tasks/workspace-meta';
 
-/**
- * Navigation on tablet and desktop, under the header. One element that changes shape instead of
- * two copies: a 72px icon rail on tablets (labels become tooltips, counts become a small badge,
- * the plan card becomes an upgrade button) and a 240px sidebar with labels, counts and the plan
- * card from 1024px up. Hidden on phones, where MobileNav takes over.
- */
 export function Sidebar() {
   const pathname = usePathname();
   const { openUpgrade } = useUpgrade();
-  // The plan card upgrades the workspace being viewed. Elsewhere it falls back to Personal.
   const current = WORKSPACE_IDS.find((id) => WORKSPACE_META[id].href === pathname) ?? 'personal';
 
   return (
@@ -39,7 +32,6 @@ export function Sidebar() {
         ))}
       </nav>
 
-      {/* The plan. A card on desktop; on the rail only the upgrade button, as an icon. */}
       <div className="border-border bg-surface lg:bg-surface mt-auto flex flex-col gap-0.5 md:items-center md:border-0 md:bg-transparent lg:items-stretch lg:rounded-md lg:border lg:p-3">
         <span className="text-body-sm text-text hidden font-semibold lg:block">Free plan</span>
         <span className="text-label text-text-secondary hidden font-normal lg:block">
@@ -70,7 +62,6 @@ function NavItem({ workspaceId, active }: { workspaceId: WorkspaceId; active: bo
   const { href, Icon } = WORKSPACE_META[workspaceId];
   const label = WORKSPACE_LABELS[workspaceId];
   const { status, count } = useWorkspaceTasks(workspaceId);
-  // Until the tasks have loaded the real number is unknown, so show a dash, never a wrong 0.
   const used = status === 'ready' ? String(count) : '–';
 
   return (
@@ -103,7 +94,6 @@ function NavItem({ workspaceId, active }: { workspaceId: WorkspaceId; active: bo
         >
           {used}/{TASK_LIMIT}
         </span>
-        {/* On the rail the count is a small badge on the icon. */}
         <span
           aria-hidden="true"
           className="border-border bg-surface text-text-secondary absolute top-0.5 right-1.5 min-w-4 rounded-full border px-1 text-center text-[10px] leading-3.5 font-semibold tabular-nums lg:hidden"

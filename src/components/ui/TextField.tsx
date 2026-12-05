@@ -4,19 +4,12 @@ import { controlClasses, describedBy, FieldFrame, useFieldIds } from './Field';
 
 export type TextFieldProps = Omit<ComponentProps<'input'>, 'type'> & {
   label: string;
-  /**
-   * Shows the red asterisk and sets aria-required. It does not set the native `required`
-   * attribute, so the browser's own validation bubbles never compete with our messages.
-   */
   required?: boolean;
-  /** Shown instead of the helper text, and marks the field as invalid. */
   error?: string;
   helper?: string;
-  /** Shows a live "21/80" count. It never blocks typing; going over is reported as an error. */
   counterMax?: number;
 };
 
-/** A single-line text input. Pass `ref` to focus it, for example the first invalid field. */
 export function TextField({
   label,
   required,

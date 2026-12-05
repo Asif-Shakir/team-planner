@@ -4,7 +4,6 @@ import { TASK_FILTERS, type TaskFilter } from '@/domain/task-filter';
 
 export type StatusFilterValue = TaskFilter;
 
-/** Counts per filter, or undefined while the tasks have not loaded yet. */
 export function countByFilter(tasks: readonly Task[]): Record<StatusFilterValue, number> {
   return {
     all: tasks.length,
@@ -25,7 +24,6 @@ export function StatusFilter({
 }: {
   value: StatusFilterValue;
   onChange: (value: StatusFilterValue) => void;
-  /** Leave out until the tasks are loaded, so a wrong 0 is never shown. */
   counts?: Record<StatusFilterValue, number>;
 }) {
   const items: SegmentedItem<StatusFilterValue>[] = TASK_FILTERS.map((filter) => ({

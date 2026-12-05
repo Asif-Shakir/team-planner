@@ -159,6 +159,8 @@ scripts/
 
 Tests sit next to the file they test (`*.test.ts` and `*.test.tsx`).
 
+The source files carry no code comments: names, small functions and the tests say what the code does, and this README explains how the pieces fit together.
+
 ## Responsive layout and accessibility
 
 - One page structure, adapted with CSS breakpoints: a header on every size, then a sidebar on desktop

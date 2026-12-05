@@ -5,18 +5,7 @@ import type { Task } from '@/domain/task';
 import { TaskItem, type TaskItemProps } from './TaskItem';
 import { taskGridClasses } from './task-grid';
 
-/**
- * Holds the list, or whichever state replaces it. On phones it is a white card of its own; from
- * tablet up it sits inside the workspace card, which already has the border and shadow.
- */
-export function TaskListCard({
-  children,
-  ref,
-}: {
-  children: ReactNode;
-  /** Lets the page move focus here when a dialog closes and nothing is left to return to. */
-  ref?: Ref<HTMLElement>;
-}) {
+export function TaskListCard({ children, ref }: { children: ReactNode; ref?: Ref<HTMLElement> }) {
   return (
     <section
       ref={ref}
@@ -35,7 +24,6 @@ export interface TaskListProps extends Omit<TaskItemProps, 'task' | 'pending'> {
   pending: Readonly<Record<string, TaskItemProps['pending']>>;
 }
 
-/** The column headers (tablet and up) and one TaskItem for each task. */
 export function TaskList({ tasks, pending, ...itemProps }: TaskListProps) {
   const hasActions = itemProps.permissions.edit || itemProps.permissions.delete;
 

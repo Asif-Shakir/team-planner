@@ -9,11 +9,6 @@ const ROLE_ITEMS: readonly SegmentedItem<Role>[] = ROLES.map((role) => {
   return { value: role, label, icon: <Icon aria-hidden="true" /> };
 });
 
-/**
- * The role selector for the Team workspace. There are no accounts in this app, so this lets a
- * reviewer see the screen as each role. It is labelled DEMO for that reason. A card of its own
- * on phones; a tinted band inside the workspace card from tablet up.
- */
 export function RolePanel({ role, onChange }: { role: Role; onChange: (role: Role) => void }) {
   return (
     <section

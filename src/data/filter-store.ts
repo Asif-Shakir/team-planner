@@ -7,11 +7,6 @@ const FILTER_KEY_PREFIX = 'team-planner:v1:filter:';
 
 export type FilterStores = Record<WorkspaceId, PreferenceStore<TaskFilter>>;
 
-/**
- * One remembered status filter per workspace, so choosing "Doing" in Team stays chosen when
- * you visit Personal and come back, and after a refresh. Each workspace has its own, like its
- * tasks.
- */
 export function createFilterStores(storage: KeyValueStorage): FilterStores {
   return Object.fromEntries(
     WORKSPACE_IDS.map((workspaceId) => [

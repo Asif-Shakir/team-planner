@@ -67,12 +67,12 @@ describe('Sidebar', () => {
   it('shows a dash for a workspace that failed to load, and the other still counts', async () => {
     const planner = createTestPlanner();
     await planner.store.create(buildTask({ id: 'p1', workspaceId: 'personal' }));
-    planner.failNext(); // the first request, Personal's, fails
+    planner.failNext();
 
     renderWithPlanner(<Sidebar />, planner);
 
-    expect(await screen.findByText('0/5')).toBeInTheDocument(); // Team
-    expect(screen.getAllByText('–/5')).toHaveLength(1); // Personal
+    expect(await screen.findByText('0/5')).toBeInTheDocument();
+    expect(screen.getAllByText('–/5')).toHaveLength(1);
   });
 
   it.each([
@@ -108,7 +108,6 @@ describe('Sidebar', () => {
     renderWithPlanner(<Sidebar />);
     expect(screen.getByText('Free plan')).toBeInTheDocument();
     expect(screen.getByText('Up to 5 tasks in each workspace.')).toBeInTheDocument();
-    // The plan card is the last thing in the sidebar.
     const aside = screen.getByRole('complementary');
     expect(aside.lastElementChild).toHaveTextContent('Free plan');
   });

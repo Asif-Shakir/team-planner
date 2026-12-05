@@ -3,7 +3,6 @@ import { buildTask } from '@/test/fixtures';
 import type { KeyValueStorage } from './key-value-storage';
 import { LocalStorageTaskStore, storageKeyFor } from './local-storage-task-store';
 
-/** Real browser storage (provided by jsdom), cleared between tests by the setup file. */
 const browserStorage: KeyValueStorage = {
   getItem: (key) => window.localStorage.getItem(key),
   setItem: (key, value) => window.localStorage.setItem(key, value),
@@ -184,7 +183,6 @@ describe('LocalStorageTaskStore', () => {
     });
 
     it('keeps old tasks that already share a title completable and editable', async () => {
-      // Saved before this rule existed.
       const first = buildTask({ id: 'p-1', title: 'test 2', workspaceId: 'personal' });
       const second = buildTask({ id: 'p-2', title: 'test 2', workspaceId: 'personal' });
       window.localStorage.setItem(storageKeyFor('personal'), JSON.stringify([first, second]));

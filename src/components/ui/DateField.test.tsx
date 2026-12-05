@@ -4,7 +4,6 @@ import userEvent from '@testing-library/user-event';
 import { DateField } from './DateField';
 
 beforeEach(() => {
-  // Only the date is fixed, so timers and promises behave normally.
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date(2026, 11, 5, 12));
 });
@@ -117,7 +116,7 @@ describe('DateField', () => {
         'Fr',
         'Sa',
       ]);
-      expect(within(calendar()).getAllByRole('row')).toHaveLength(7); // header + 6 weeks
+      expect(within(calendar()).getAllByRole('row')).toHaveLength(7);
     });
 
     it('puts the cursor on the chosen day', async () => {
@@ -193,7 +192,6 @@ describe('DateField', () => {
       render(<Harness initial="2026-12-11" />);
       await userEvent.click(trigger());
 
-      // Previous month, grid (one stop), Today, then out.
       await userEvent.tab();
       await userEvent.tab();
       await userEvent.tab();
@@ -289,7 +287,7 @@ describe('DateField', () => {
       expect(trigger()).toHaveFocus();
       expect(trigger()).toHaveTextContent('Dec 11, 2026');
       expect(onChange).not.toHaveBeenCalled();
-      expect(onParentKey).toHaveBeenCalledTimes(1); // the arrow key; Escape was stopped
+      expect(onParentKey).toHaveBeenCalledTimes(1);
     });
 
     it('has exactly one day in the Tab order', async () => {
@@ -373,7 +371,7 @@ describe('DateField', () => {
       render(<Harness initial="2026-10-20" min="2026-12-05" />);
       await userEvent.click(trigger());
 
-      expect(trigger()).toHaveTextContent('Oct 20, 2026'); // still shown, not silently changed
+      expect(trigger()).toHaveTextContent('Oct 20, 2026');
       expect(within(calendar()).getByRole('heading')).toHaveTextContent('December 2026');
       expect(day('Saturday, December 5, 2026')).toHaveFocus();
     });

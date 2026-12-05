@@ -5,7 +5,6 @@ import { inAct } from '@/test/async-helpers';
 import { useWorkspaceTasks } from './hooks/useWorkspaceTasks';
 import { TaskPlannerProvider, useTaskPlanner } from './TaskPlannerProvider';
 
-/** Renders both workspaces' views plus the role selector state, inside a real provider. */
 async function setup(options: { role?: 'owner' | 'member' | 'guest'; teamTasks?: number } = {}) {
   const planner = createTestPlanner();
   if (options.role) planner.roleStore.setRole(options.role);

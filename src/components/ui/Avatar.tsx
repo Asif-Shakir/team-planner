@@ -19,7 +19,6 @@ const sizes = {
   md: 'size-8 text-button-sm',
 };
 
-/** A person's initials in a circle. Decorative: the name always appears next to it or in a label. */
 export function Avatar({
   initials,
   tone = 'primary',
@@ -46,7 +45,6 @@ export function Avatar({
   );
 }
 
-/** Overlapping avatars, announced as one picture with a single label. */
 export function AvatarStack({ people, label }: { people: readonly Person[]; label: string }) {
   return (
     <span role="img" aria-label={label} className="inline-flex items-center">

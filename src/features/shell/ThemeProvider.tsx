@@ -15,11 +15,6 @@ interface ThemeValue {
 
 const ThemeContext = createContext<ThemeValue | null>(null);
 
-/**
- * Holds the chosen theme (light or dark) and saves it. The page already has the right theme
- * before React starts (see THEME_INIT_SCRIPT), so this only has to follow along and let the
- * toggle change it. Tests pass their own `store`.
- */
 export function ThemeProvider({
   children,
   store,

@@ -6,10 +6,6 @@ import { TaskPlannerProvider } from '@/features/tasks/TaskPlannerProvider';
 import { UpgradeProvider } from '@/features/tasks/UpgradeProvider';
 import { createTestPlanner } from './test-planner';
 
-/**
- * Renders a component inside the same providers as the app, over the test planner
- * (instant fake API), so toasts and the Upgrade dialog work as they do for real.
- */
 export function renderWithPlanner(ui: ReactElement, planner = createTestPlanner()) {
   const view = render(
     <ThemeProvider>

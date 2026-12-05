@@ -18,21 +18,14 @@ const PENDING_TEXT: Record<PendingAction, string> = {
 export interface TaskItemProps {
   task: Task;
   permissions: TaskPermissions;
-  /** What is happening to this task right now, if anything. Its controls are locked meanwhile. */
   pending?: PendingAction;
   today: string;
   onToggle: (task: Task) => void;
   onEdit: (task: Task) => void;
   onDelete: (task: Task) => void;
-  /** Phones: opens the action sheet. */
   onOpenActions: (task: Task) => void;
 }
 
-/**
- * One task. A single piece of markup that is a table-like row from tablets up and a card on
- * phones: the layout changes with CSS, so there is one set of buttons to keep correct.
- * Only the actions the role may perform are rendered.
- */
 export function TaskItem({
   task,
   permissions,
@@ -53,7 +46,6 @@ export function TaskItem({
       aria-busy={busy || undefined}
       className={cn(
         'border-sunken bg-surface grid min-h-18 items-center gap-x-3 border-t pt-2 pr-1 pb-3 pl-1 first:border-t-0 md:min-h-14 md:py-0 md:pr-3 md:pl-4',
-        // Phones: toggle, text, then the More button when there is anything to open.
         hasActions
           ? 'grid-cols-[2.75rem_minmax(0,1fr)_2.75rem]'
           : 'grid-cols-[2.75rem_minmax(0,1fr)]',
@@ -65,8 +57,6 @@ export function TaskItem({
           label={`Mark “${task.title}” as ${done ? 'not done' : 'done'}`}
           icon={pending === 'toggle' ? <Spinner /> : <StatusIcon status={task.status} />}
           size="responsive"
-          // Not `disabled`: a button that is disabled while focused drops keyboard users out of
-          // the list. It stays focusable, announces itself as unavailable and ignores clicks.
           aria-disabled={busy || undefined}
           data-action="toggle"
           onClick={() => {
@@ -75,7 +65,6 @@ export function TaskItem({
           className="row-span-2 row-start-1 self-start md:row-span-1 md:-ml-2 md:self-center lg:-ml-1.5"
         />
       ) : (
-        // A guest cannot change the task, so the status is a plain icon, not a button.
         <span className="row-span-2 row-start-1 grid size-11 place-items-center self-start md:row-span-1 md:-ml-2 md:size-10 md:self-center lg:-ml-1.5 lg:size-8">
           <StatusIcon status={task.status} className="size-5 lg:size-4" />
         </span>
@@ -90,7 +79,6 @@ export function TaskItem({
         {task.title}
       </span>
 
-      {/* Phones: a second line under the title. From tablets up its children become columns. */}
       <div className="col-start-2 row-start-2 mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 md:contents">
         <StatusBadge status={task.status} />
         <DueDate task={task} today={today} />

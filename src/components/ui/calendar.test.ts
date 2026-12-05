@@ -84,7 +84,7 @@ describe('weekday and daysInMonth', () => {
 });
 
 describe('monthGrid', () => {
-  const weeks = monthGrid(2026, 12); // 1 December 2026 is a Tuesday
+  const weeks = monthGrid(2026, 12);
 
   it('always has six weeks of seven days', () => {
     expect(weeks).toHaveLength(6);

@@ -2,14 +2,12 @@ import { useId, type ReactNode } from 'react';
 import { CircleAlert } from 'lucide-react';
 import { cn } from './cn';
 
-/** Ids that tie a field's label, helper text and error message to its control. */
 export function useFieldIds(id?: string) {
   const generated = useId();
   const base = id ?? generated;
   return { id: base, helperId: `${base}-helper`, errorId: `${base}-error` };
 }
 
-/** What the control's aria-describedby should point at: the error if there is one, else the helper. */
 export function describedBy(
   ids: ReturnType<typeof useFieldIds>,
   { error, helper }: { error?: string; helper?: string },
@@ -19,10 +17,6 @@ export function describedBy(
   return undefined;
 }
 
-/**
- * Shared look of text, date and select controls: 44 tall with 16px text on phones and tablets
- * (so iOS does not zoom on focus), 36 tall with 14px text on desktop.
- */
 export function controlClasses(invalid: boolean): string {
   return cn(
     'h-11 w-full rounded-sm border bg-surface px-3 text-input-sm text-text outline-none transition-[border-color,box-shadow] duration-120 placeholder:text-text-tertiary md:h-10 lg:h-9 lg:text-input',
@@ -33,7 +27,6 @@ export function controlClasses(invalid: boolean): string {
   );
 }
 
-/** Label above, control in the middle, then the error (which replaces the helper) below. */
 export function FieldFrame({
   ids,
   label,
@@ -46,7 +39,6 @@ export function FieldFrame({
   ids: ReturnType<typeof useFieldIds>;
   label: string;
   required?: boolean;
-  /** Text shown on the right of the label row, such as "21/80". */
   counter?: { text: string; over: boolean };
   helper?: string;
   error?: string;

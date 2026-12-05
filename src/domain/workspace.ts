@@ -1,4 +1,3 @@
-/** The two independent task spaces. Tasks never move or show between them. */
 export const WORKSPACE_IDS = ['personal', 'team'] as const;
 
 export type WorkspaceId = (typeof WORKSPACE_IDS)[number];

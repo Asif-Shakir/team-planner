@@ -17,17 +17,14 @@ export interface TaskPlannerDependencies {
 }
 
 interface TaskPlannerValue {
-  /** The role picked in the selector. It only takes effect in the Team workspace. */
   selectedRole: Role;
   setSelectedRole: (role: Role) => void;
-  /** The remembered status filter of each workspace. */
   filterStores: FilterStores;
   board: TaskBoard;
 }
 
 const TaskPlannerContext = createContext<TaskPlannerValue | null>(null);
 
-/** The real wiring. Nothing here touches browser storage until something is read or saved. */
 function createDefaultDependencies(): TaskPlannerDependencies {
   const storage = createBrowserStorage();
   return {
@@ -37,11 +34,6 @@ function createDefaultDependencies(): TaskPlannerDependencies {
   };
 }
 
-/**
- * Shares the task board, the selected role and the status filters with the whole app. Because
- * it sits above the pages, none of them is lost when moving between Personal and Team.
- * Tests pass their own `dependencies`; the app passes none and gets the real ones.
- */
 export function TaskPlannerProvider({
   children,
   dependencies,

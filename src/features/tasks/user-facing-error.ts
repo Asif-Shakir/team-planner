@@ -9,16 +9,15 @@ import {
 } from '@/domain/errors';
 import { TASK_STATUS_LABELS, type Task } from '@/domain/task';
 
-/** What went wrong, in terms the UI cares about when choosing how to react. */
 export type ErrorKind =
-  | 'validation' // show messages under the form fields
-  | 'permission' // explain why the action is unavailable
-  | 'limit' // show the upgrade message
-  | 'not-found' // the task is already gone
-  | 'network' // the request failed, offer Retry
-  | 'storage' // browser storage is unusable, recoverable
-  | 'busy' // the same task is still being saved
-  | 'unexpected'; // a bug: safe fallback text, details go to the log
+  | 'validation'
+  | 'permission'
+  | 'limit'
+  | 'not-found'
+  | 'network'
+  | 'storage'
+  | 'busy'
+  | 'unexpected';
 
 export type TaskOperation = 'load' | 'create' | 'update' | 'toggle' | 'delete';
 
@@ -26,24 +25,12 @@ export interface UserFacingError {
   kind: ErrorKind;
   title: string;
   message: string;
-  /** True when trying the same thing again could work. */
   retryable: boolean;
-  /** Only for `validation`: one message per invalid field. */
   fieldErrors?: TaskFieldErrors;
 }
 
 type Logger = Pick<Console, 'error'>;
 
-/**
- * The one place that turns errors into words for people.
- *
- * Errors in the domain and data layers carry technical messages for developers. This
- * function decides what the user reads, using the wording from the design. Anything that
- * is not one of our own error types is a bug: its details are logged and the user only
- * sees a safe, generic message.
- *
- * `task` is needed for the status toggle, whose message names the task.
- */
 export function toUserFacingError(
   error: unknown,
   operation: TaskOperation,
@@ -119,7 +106,6 @@ export function busyError(): UserFacingError {
   };
 }
 
-// Wording from the "Error" screens in the design.
 function networkMessage(
   operation: TaskOperation,
   task?: Task,

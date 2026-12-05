@@ -2,7 +2,6 @@ import type { ComponentProps, ReactNode } from 'react';
 import { cn } from './cn';
 import { Tooltip } from './Tooltip';
 
-/** xs 28, sm 32, md 40, lg 44. `responsive` is 44 on phones, 40 on tablets and 32 on desktop. */
 export type IconButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'responsive';
 
 const sizes: Record<IconButtonSize, string> = {
@@ -19,12 +18,10 @@ const tones = {
 };
 
 export type IconButtonProps = Omit<ComponentProps<'button'>, 'children' | 'aria-label'> & {
-  /** What the button does. Required: an icon alone has no name for screen readers. */
   label: string;
   icon: ReactNode;
   size?: IconButtonSize;
   tone?: keyof typeof tones;
-  /** Show the label as a tooltip on hover and focus. On by default. */
   tooltip?: boolean;
 };
 

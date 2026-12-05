@@ -39,7 +39,6 @@ function Harness({
   );
 }
 
-/** Esc in a real browser fires `cancel` first; jsdom does not, so the test sends it. */
 function pressEscape(dialog: HTMLElement) {
   const event = new Event('cancel', { cancelable: true });
   fireEvent(dialog, event);
@@ -122,7 +121,7 @@ describe('Dialog', () => {
       const dialog = screen.getByRole('dialog');
 
       fireEvent.mouseDown(screen.getByLabelText('Title'));
-      fireEvent.click(dialog); // the browser reports the release on the common ancestor
+      fireEvent.click(dialog);
 
       expect(onClose).not.toHaveBeenCalled();
     });
@@ -136,7 +135,7 @@ describe('Dialog', () => {
       fireEvent.mouseDown(dialog);
       fireEvent.click(dialog);
 
-      expect(event.defaultPrevented).toBe(true); // still stops the browser closing it
+      expect(event.defaultPrevented).toBe(true);
       expect(onClose).not.toHaveBeenCalled();
       expect(screen.getByRole('button', { name: 'Close' })).toBeDisabled();
     });

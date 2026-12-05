@@ -12,7 +12,6 @@ const tones: Record<BadgeTone, string> = {
   info: 'bg-info-bg text-info',
 };
 
-/** xs is the DEMO tag (18), md the usual status or role label (22), lg 24, xl "View only" (28). */
 export type BadgeSize = 'xs' | 'md' | 'lg' | 'xl';
 
 const sizes: Record<BadgeSize, string> = {
@@ -22,7 +21,6 @@ const sizes: Record<BadgeSize, string> = {
   xl: 'h-7 gap-1.5 rounded-sm px-2.5 text-button-sm',
 };
 
-/** A label, never a button. Meaning must not rely on colour alone, so add an icon or clear text. */
 export function Badge({
   tone = 'neutral',
   size = 'md',

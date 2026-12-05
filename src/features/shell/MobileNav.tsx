@@ -6,11 +6,6 @@ import { segmentClasses, segmentedTrackClasses } from '@/components/ui/Segmented
 import { WORKSPACE_IDS, WORKSPACE_LABELS } from '@/domain/workspace';
 import { WORKSPACE_META } from '@/features/tasks/workspace-meta';
 
-/**
- * Navigation on phones, under the header: a full width switch between the two workspaces.
- * The switch is a pair of links, so each workspace keeps its own address. Hidden from tablets
- * up, where the sidebar takes over.
- */
 export function MobileNav() {
   const pathname = usePathname();
 

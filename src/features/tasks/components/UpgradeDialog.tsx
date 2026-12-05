@@ -7,10 +7,6 @@ import { isAtLimit, TASK_LIMIT } from '@/domain/task-limit';
 import { WORKSPACE_LABELS, type WorkspaceId } from '@/domain/workspace';
 import { CapacityMeter } from './CapacityMeter';
 
-/**
- * Shown when someone tries to add a task past the free plan limit, or asks to upgrade. There
- * is no billing in this app, so the upgrade is simulated: the button explains that.
- */
 export function UpgradeDialog({
   open,
   workspaceId,
@@ -20,7 +16,6 @@ export function UpgradeDialog({
 }: {
   open: boolean;
   workspaceId: WorkspaceId;
-  /** How many tasks that workspace holds right now. */
   count: number;
   onClose: () => void;
   onUpgrade: () => void;

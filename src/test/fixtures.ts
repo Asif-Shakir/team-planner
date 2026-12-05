@@ -1,6 +1,5 @@
 import { createTask, type Task } from '@/domain/task';
 
-/** A valid task for tests. Override only the fields a test cares about. */
 export function buildTask(overrides: Partial<Task> = {}): Task {
   return {
     ...createTask({

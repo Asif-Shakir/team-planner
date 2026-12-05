@@ -2,7 +2,6 @@ import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { cn } from '@/components/ui/cn';
 import { TASK_STATUS_LABELS, type TaskStatus } from '@/domain/task';
 
-/** Colour for each status. The icon shape differs too, so status is never colour alone. */
 const iconColors: Record<TaskStatus, string> = {
   todo: 'text-text-tertiary',
   doing: 'text-warning',
@@ -15,7 +14,6 @@ const badgeTones: Record<TaskStatus, BadgeTone> = {
   done: 'success',
 };
 
-/** An empty ring for To do, a half-filled ring for Doing, a ticked disc for Done. */
 export function StatusIcon({ status, className }: { status: TaskStatus; className?: string }) {
   return (
     <svg

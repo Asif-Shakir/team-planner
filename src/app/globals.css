@@ -1,152 +1,126 @@
 @import 'tailwindcss';
 
-/* Lets `dark:` utilities (used for a few icons) follow the theme chosen in the header. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
-/*
- * Design tokens for Team Planner.
- *
- * Source of truth: the "Team Planner UI design" canvas, page "Design system" (Foundations).
- * Token names match the design one to one, so a utility reads the same as the spec:
- *   bg-primary, text-text-secondary, border-border-strong, rounded-lg, shadow-md, text-page-title.
- *
- * Tailwind's default colour, radius and shadow scales are cleared on purpose. Only the values
- * below exist, so a component cannot drift off the design system by accident.
- * Spacing is not redefined: Tailwind's default 4px scale (p-1 = 4px ... p-16 = 64px) is exactly
- * the design's space-1 ... space-16.
- */
-
 @theme {
-  /* ---------- Colour ---------- */
   --color-*: initial;
 
-  /* Brand */
-  --color-primary: #3b4fe0; /* buttons, active states, focus ring */
+  --color-primary: #3b4fe0;
   --color-primary-hover: #3346d3;
   --color-primary-active: #2a3bb8;
-  --color-primary-text: #2f41c8; /* links, active nav label */
-  --color-primary-subtle: #eef0fd; /* active nav, icon tiles, Owner badge */
+  --color-primary-text: #2f41c8;
+  --color-primary-subtle: #eef0fd;
   --color-primary-border: #c8cff8;
-  --color-secondary: #1b2130; /* "Ink": tooltips, rare dark surfaces */
+  --color-secondary: #1b2130;
 
-  /* Neutrals */
-  --color-bg: #f5f6f8; /* app canvas */
-  --color-surface: #ffffff; /* cards, list, dialogs, inputs */
-  --color-surface-subtle: #fafafb; /* sidebar, table header, row hover */
-  --color-sunken: #eef0f3; /* segmented track, To do badge */
-  --color-sunken-text: #444b59; /* text on the sunken background: To do badge, DEMO tag */
+  --color-bg: #f5f6f8;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #fafafb;
+  --color-sunken: #eef0f3;
+  --color-sunken-text: #444b59;
   --color-border: #e3e6eb;
-  --color-border-strong: #cdd2da; /* inputs, secondary buttons */
-  --color-border-hover: #aeb5c1; /* input border on hover */
+  --color-border-strong: #cdd2da;
+  --color-border-hover: #aeb5c1;
   --color-text: #14171f;
   --color-text-secondary: #4a5161;
   --color-text-tertiary: #646b7a;
-  --color-text-disabled: #9aa1ae; /* disabled labels only */
+  --color-text-disabled: #9aa1ae;
   --color-skeleton: #e9ebef;
   --color-white: #ffffff;
-  --color-overlay: rgb(20 23 31 / 0.48); /* dims the page behind a dialog */
+  --color-overlay: rgb(20 23 31 / 0.48);
 
-  /* Semantic: text colour plus its tinted background. Solid fills are icons and Danger only. */
   --color-success: #0f7a4d;
   --color-success-bg: #e7f5ed;
   --color-warning: #9a4a00;
   --color-warning-bg: #fff3e0;
   --color-error: #b42318;
   --color-error-bg: #fdedeb;
-  --color-danger: #c9301f; /* destructive button fill */
+  --color-danger: #c9301f;
   --color-danger-hover: #b42318;
   --color-danger-active: #9b1c13;
   --color-info: #0b66c2;
   --color-info-bg: #e8f1fb;
 
-  /* ---------- Typography ---------- */
   --font-sans:
     var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  /* Each --text-* token sets size, line height, weight and tracking in one utility. */
-  --text-page-title: 1.5rem; /* 24 / 32, 600 */
+  --text-page-title: 1.5rem;
   --text-page-title--line-height: 2rem;
   --text-page-title--font-weight: 600;
   --text-page-title--letter-spacing: -0.015em;
 
-  --text-page-title-sm: 1.375rem; /* 22 / 28, 600 (mobile) */
+  --text-page-title-sm: 1.375rem;
   --text-page-title-sm--line-height: 1.75rem;
   --text-page-title-sm--font-weight: 600;
   --text-page-title-sm--letter-spacing: -0.015em;
 
-  --text-dialog-title: 1.125rem; /* 18 / 26, 600 */
+  --text-dialog-title: 1.125rem;
   --text-dialog-title--line-height: 1.625rem;
   --text-dialog-title--font-weight: 600;
   --text-dialog-title--letter-spacing: -0.01em;
 
-  --text-section-title: 1rem; /* 16 / 24, 600 */
+  --text-section-title: 1rem;
   --text-section-title--line-height: 1.5rem;
   --text-section-title--font-weight: 600;
 
-  --text-card-title: 0.875rem; /* 14 / 20, 500 */
+  --text-card-title: 0.875rem;
   --text-card-title--line-height: 1.25rem;
   --text-card-title--font-weight: 500;
 
-  --text-card-title-sm: 0.9375rem; /* 15 / 22, 500 (mobile) */
+  --text-card-title-sm: 0.9375rem;
   --text-card-title-sm--line-height: 1.375rem;
   --text-card-title-sm--font-weight: 500;
 
-  --text-body: 0.875rem; /* 14 / 20, 400 */
+  --text-body: 0.875rem;
   --text-body--line-height: 1.25rem;
   --text-body--font-weight: 400;
 
-  --text-body-sm: 0.8125rem; /* 13 / 18, 400 */
+  --text-body-sm: 0.8125rem;
   --text-body-sm--line-height: 1.125rem;
   --text-body-sm--font-weight: 400;
 
-  --text-label: 0.75rem; /* 12 / 16, 500 */
+  --text-label: 0.75rem;
   --text-label--line-height: 1rem;
   --text-label--font-weight: 500;
 
-  --text-overline: 0.6875rem; /* 11 / 16, 600, uppercase */
+  --text-overline: 0.6875rem;
   --text-overline--line-height: 1rem;
   --text-overline--font-weight: 600;
   --text-overline--letter-spacing: 0.06em;
 
-  --text-button: 0.875rem; /* 14 / 20, 500 */
+  --text-button: 0.875rem;
   --text-button--line-height: 1.25rem;
   --text-button--font-weight: 500;
 
-  --text-button-sm: 0.8125rem; /* 13 / 18, 500 */
+  --text-button-sm: 0.8125rem;
   --text-button-sm--line-height: 1.125rem;
   --text-button-sm--font-weight: 500;
 
-  --text-input: 0.875rem; /* 14 / 20, 400 */
+  --text-input: 0.875rem;
   --text-input--line-height: 1.25rem;
   --text-input--font-weight: 400;
 
-  --text-input-sm: 1rem; /* 16 / 22, 400 (mobile: stops iOS zooming on focus) */
+  --text-input-sm: 1rem;
   --text-input-sm--line-height: 1.375rem;
   --text-input-sm--font-weight: 400;
 
-  /* ---------- Radius ---------- */
   --radius-*: initial;
-  --radius-xs: 4px; /* skeleton bars, tags */
-  --radius-sm: 6px; /* buttons, inputs, badges */
-  --radius-md: 8px; /* segmented track, menus, icon tiles */
-  --radius-lg: 10px; /* task list card, toasts, mobile cards */
-  --radius-xl: 12px; /* dialogs, error panel */
-  --radius-2xl: 16px; /* mobile bottom sheet, top corners */
-  --radius-full: 9999px; /* avatars, status rings */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-full: 9999px;
 
-  /* ---------- Elevation ---------- */
   --shadow-*: initial;
-  --shadow-xs: 0 1px 2px rgb(16 24 40 / 0.05); /* buttons, task list card */
-  --shadow-sm: 0 1px 3px rgb(16 24 40 / 0.08), 0 1px 2px rgb(16 24 40 / 0.04); /* active segment */
-  --shadow-md:
-    0 6px 16px -4px rgb(16 24 40 / 0.12), 0 2px 4px -2px rgb(16 24 40 / 0.06); /* toasts, menus */
-  --shadow-lg:
-    0 24px 48px -12px rgb(16 24 40 / 0.22), 0 4px 10px -4px rgb(16 24 40 / 0.08); /* dialogs, sheets */
+  --shadow-xs: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-sm: 0 1px 3px rgb(16 24 40 / 0.08), 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-md: 0 6px 16px -4px rgb(16 24 40 / 0.12), 0 2px 4px -2px rgb(16 24 40 / 0.06);
+  --shadow-lg: 0 24px 48px -12px rgb(16 24 40 / 0.22), 0 4px 10px -4px rgb(16 24 40 / 0.08);
 
-  /* ---------- Motion ---------- */
-  /* Durations are used as plain utilities: duration-120 (fast), duration-160 (base), duration-220 (slow). */
-  --ease-out: cubic-bezier(0.2, 0, 0, 1); /* anything entering */
-  --ease-in: cubic-bezier(0.4, 0, 1, 1); /* anything leaving */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
 
   --animate-dialog-in: dialog-in 160ms var(--ease-out);
   --animate-sheet-in: sheet-in 220ms var(--ease-out);
@@ -174,12 +148,6 @@
   }
 }
 
-/*
- * Dark theme: the same token names with dark values, switched on by data-theme="dark" on <html>
- * (set by the toggle in the header, and before first paint by a small script in the page head).
- * It sits outside any layer so it wins over the light values above. Every text pair is checked
- * for contrast in design-tokens.test.ts, for both themes.
- */
 [data-theme='dark'] {
   color-scheme: dark;
 
@@ -229,13 +197,11 @@
     line-height: var(--text-body--line-height);
   }
 
-  /* One focus ring for every focusable element, keyboard users only. */
   :focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
 
-  /* Modal dialogs: dim the page behind and stop it scrolling underneath. */
   dialog::backdrop {
     background: var(--color-overlay);
   }
@@ -245,7 +211,6 @@
   }
 }
 
-/* Motion confirms cause and effect; with reduced motion keep fades, drop movement. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -255,7 +220,6 @@
     scroll-behavior: auto !important;
   }
 
-  /* Spinners stay: they show that work is happening, not decoration. */
   .animate-spin {
     animation-duration: 1s !important;
   }

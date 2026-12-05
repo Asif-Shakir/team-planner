@@ -1,11 +1,9 @@
 import { Eye, ShieldCheck, User, type LucideIcon } from 'lucide-react';
 import type { Role } from '@/domain/permissions';
 
-/** How each Team role is presented in the role selector. What a role may do lives in the domain. */
 export interface RoleMeta {
   label: string;
   Icon: LucideIcon;
-  /** One sentence under the selector that says what this role can do. */
   hint: string;
 }
 

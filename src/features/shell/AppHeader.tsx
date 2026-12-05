@@ -2,10 +2,6 @@ import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
 import { UserProfile } from './UserProfile';
 
-/**
- * The bar across the top of every page, on every screen size: the app on the left; the theme
- * switch and who is signed in on the right. It stays in view while the page scrolls.
- */
 export function AppHeader() {
   return (
     <header className="border-border bg-surface sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b pr-3 pl-4 md:pr-5">

@@ -71,7 +71,7 @@ describe('FakeTaskApi', () => {
     });
 
     it('can be retried: the retry succeeds and the task exists exactly once', async () => {
-      const outcomes = [0, 0.99]; // first request fails, the retry succeeds
+      const outcomes = [0, 0.99];
       const { api, store } = createApi({ random: () => outcomes.shift() ?? 0.99 });
 
       await expect(api.create(task)).rejects.toThrow(RepositoryError);
@@ -81,7 +81,7 @@ describe('FakeTaskApi', () => {
     });
 
     it('does not lose earlier successful changes when a later request fails', async () => {
-      const outcomes = [0.99, 0]; // create succeeds, the next create fails
+      const outcomes = [0.99, 0];
       const { api, store } = createApi({ random: () => outcomes.shift() ?? 0.99 });
       const second = buildTask({ id: 'p-2', workspaceId: 'personal' });
 

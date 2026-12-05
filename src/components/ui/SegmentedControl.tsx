@@ -3,11 +3,6 @@
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from './cn';
 
-/**
- * One shape for role selection, filters and the workspace switch: a white pill on a sunken
- * track marks the selection. `lg` (40) is the touch size, `md` (30) the desktop size, and
- * `responsive` is lg on phones, filling the width, then md from tablets up.
- */
 export type SegmentedSize = 'md' | 'lg' | 'responsive';
 
 const trackSizes: Record<SegmentedSize, string> = {
@@ -27,7 +22,6 @@ export function segmentedTrackClasses(size: SegmentedSize = 'md', className?: st
   return cn('gap-0.5 rounded-md bg-sunken p-0.75', trackSizes[size], className);
 }
 
-/** The look of one segment, so a link (the workspace switch) can wear it as well as a button. */
 export function segmentClasses(active: boolean, size: SegmentedSize = 'md'): string {
   return cn(
     'inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-sm border-0 font-medium whitespace-nowrap transition-colors duration-120 [&_svg]:size-4 [&_svg]:shrink-0',
@@ -42,15 +36,9 @@ export interface SegmentedItem<T extends string> {
   value: T;
   label: string;
   icon?: ReactNode;
-  /** A number shown after the label, such as how many tasks a filter holds. */
   count?: number;
 }
 
-/**
- * `radio` is a group where one option is chosen (role selector).
- * `tab` is a set of tabs that switch what is shown (status filter).
- * Both use one tab stop and arrow keys, like a native radio group.
- */
 export type SegmentedKind = 'radio' | 'tab';
 
 export function SegmentedControl<T extends string>({
@@ -65,7 +53,6 @@ export function SegmentedControl<T extends string>({
   items: readonly SegmentedItem<T>[];
   value: T;
   onChange: (value: T) => void;
-  /** Names the group for screen readers, for example "Viewing as role". */
   label: string;
   kind?: SegmentedKind;
   size?: SegmentedSize;
@@ -121,11 +108,8 @@ export function SegmentedControl<T extends string>({
             {item.count === undefined ? (
               item.label
             ) : (
-              // Label and count share a baseline, so the smaller number sits level with the text
-              // instead of drifting up or down from it.
               <span className="inline-flex items-baseline gap-1.5">
-                {item.label}
-                {/* A real space, ignored by the layout but read by screen readers as "All 5". */}{' '}
+                {item.label}{' '}
                 <span
                   className={cn(
                     'text-label tabular-nums',

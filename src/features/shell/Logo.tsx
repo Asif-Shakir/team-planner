@@ -1,4 +1,3 @@
-/** The Team Planner mark: two task lines and a dot on the brand colour. */
 export function Logo({ className }: { className?: string }) {
   return (
     <svg

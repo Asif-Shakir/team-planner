@@ -9,7 +9,7 @@ describe('createTaskRepository', () => {
 
   it('keeps tasks across a page refresh, using the real fake API and browser storage', async () => {
     vi.useFakeTimers();
-    vi.spyOn(Math, 'random').mockReturnValue(0.99); // no simulated failures
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
     const task = buildTask({ id: 'p-1', workspaceId: 'personal' });
 
     const beforeRefresh = createTaskRepository();
@@ -17,7 +17,7 @@ describe('createTaskRepository', () => {
     await vi.advanceTimersByTimeAsync(FAKE_API_DELAY_MS);
     await created;
 
-    const afterRefresh = createTaskRepository(); // a refresh builds everything again
+    const afterRefresh = createTaskRepository();
     const listed = afterRefresh.list('personal');
     await vi.advanceTimersByTimeAsync(FAKE_API_DELAY_MS);
 

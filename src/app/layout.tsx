@@ -5,7 +5,6 @@ import { AppShell } from '@/features/shell/AppShell';
 import { Providers } from './providers';
 import './globals.css';
 
-// Inter 400, 500 and 600 are the only weights the design uses.
 const inter = Inter({
   variable: '--font-inter',
   subsets: ['latin'],
@@ -20,8 +19,6 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    // The theme is set on <html> by the script below before the page is drawn, so the server's
-    // HTML and the browser's differ in that one attribute on purpose.
     <html lang="en" className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />

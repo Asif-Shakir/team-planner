@@ -1,7 +1,6 @@
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
-/** The Add task button in the page header. Tablets and desktops only; phones get the floating one. */
 export function AddTaskButton({ onClick }: { onClick: () => void }) {
   return (
     <Button
@@ -16,7 +15,6 @@ export function AddTaskButton({ onClick }: { onClick: () => void }) {
   );
 }
 
-/** The same action on phones: a button that floats over the list, within thumb reach. */
 export function FloatingAddTaskButton({ onClick }: { onClick: () => void }) {
   return (
     <button

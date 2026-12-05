@@ -6,10 +6,6 @@ import { Button } from './Button';
 import { Dialog, DialogDescription, DialogTitle } from './Dialog';
 import { InlineAlert } from './InlineAlert';
 
-/**
- * Asks the user to confirm an action before it happens, such as deleting a task.
- * Focus starts on Cancel, so pressing Enter right away never confirms by accident.
- */
 export function ConfirmDialog({
   open,
   onClose,
@@ -30,12 +26,10 @@ export function ConfirmDialog({
   title: string;
   description: ReactNode;
   confirmLabel: string;
-  /** Shown on the confirm button while the request runs, such as "Deleting…". */
   loadingLabel?: string;
   cancelLabel?: string;
   tone?: 'danger' | 'primary';
   loading?: boolean;
-  /** Why the last attempt failed. The dialog stays open so the person can try again. */
   error?: { title: string; message?: string } | null;
   icon?: ReactNode;
 }) {

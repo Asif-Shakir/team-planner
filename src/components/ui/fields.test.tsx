@@ -26,7 +26,6 @@ describe('TextField', () => {
 
     it('does not use the native required attribute, which would show the browser’s own bubble', () => {
       render(<TextField label="Title" required />);
-      // (toBeRequired would also pass for aria-required, so check the attribute itself.)
       expect(screen.getByLabelText(/Title/)).not.toHaveAttribute('required');
     });
 

@@ -11,20 +11,14 @@ export const browserStorage: KeyValueStorage = {
 };
 
 interface TestPlannerOptions {
-  /** Replace the instant wait with a controllable one, to observe in-flight requests. */
   wait?: (ms: number) => Promise<void>;
 }
 
-/**
- * The real service, fake API and storage, wired the same way as the app but with no
- * waiting, a fixed clock, predictable ids, and failures the test can switch on.
- */
 export function createTestPlanner(options: TestPlannerOptions = {}) {
   const outcomes: number[] = [];
   const store = new LocalStorageTaskStore(browserStorage);
   const api = new FakeTaskApi(store, {
     wait: options.wait ?? (() => Promise.resolve()),
-    // 0 always counts as a failure, 0.99 as a success.
     random: () => outcomes.shift() ?? 0.99,
   });
 
@@ -39,7 +33,6 @@ export function createTestPlanner(options: TestPlannerOptions = {}) {
     store,
     roleStore: createRoleStore(browserStorage),
     filterStores: createFilterStores(browserStorage),
-    /** Makes the next `count` requests fail. After that, requests succeed again. */
     failNext(count = 1) {
       outcomes.push(...Array<number>(count).fill(0));
     },

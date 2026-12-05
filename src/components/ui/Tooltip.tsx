@@ -13,14 +13,6 @@ const placement: Record<Side, string> = {
 
 const SHOW_DELAY_MS = 400;
 
-/**
- * A short hint for a control whose meaning is not spelled out, such as an icon button.
- * Opens after 400 ms of hover, or straight away on keyboard focus. Closes on Esc, blur or leave.
- *
- * The bubble is only a visual repeat: the control must already have its own accessible name
- * (aria-label or text), so the bubble is hidden from screen readers to avoid reading it twice.
- * It is not shown on touch screens, where there is no hover.
- */
 export function Tooltip({
   label,
   side = 'top',
@@ -30,9 +22,7 @@ export function Tooltip({
 }: {
   label: string;
   side?: Side;
-  /** Extra classes for the wrapper around the control, for example `w-full`. */
   className?: string;
-  /** Extra classes for the bubble, for example `lg:hidden` to show it at some sizes only. */
   bubbleClassName?: string;
   children: ReactNode;
 }) {

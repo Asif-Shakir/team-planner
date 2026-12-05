@@ -15,15 +15,10 @@ import {
   type TaskBoardState,
 } from './task-board-reducer';
 
-/**
- * What every action returns. Actions never throw: the caller checks `ok` and reacts, for
- * example by closing a dialog on success or showing the message inside it on failure.
- */
 export type MutationResult<T> = { ok: true; value: T } | { ok: false; error: UserFacingError };
 
 export interface TaskBoard {
   state: TaskBoardState;
-  /** Loads (or reloads) one workspace. Used for the first load and for Retry. */
   load: (workspaceId: WorkspaceId) => Promise<void>;
   createTask: (actor: TaskActor, input: unknown) => Promise<MutationResult<Task>>;
   updateTask: (actor: TaskActor, task: Task, input: unknown) => Promise<MutationResult<Task>>;
@@ -31,13 +26,6 @@ export interface TaskBoard {
   removeTask: (actor: TaskActor, task: Task) => Promise<MutationResult<void>>;
 }
 
-/**
- * Holds the tasks of both workspaces and runs every action against the service.
- *
- * Loading starts for both workspaces as soon as the board mounts, because the sidebar
- * shows each workspace's count. Each workspace has its own loading and error state, so one
- * failing never blocks the other.
- */
 export function useTaskBoard(service: TaskService): TaskBoard {
   const [state, dispatch] = useReducer(taskBoardReducer, initialTaskBoardState);
   const loadsInFlight = useRef(new Map<WorkspaceId, Promise<void>>());
@@ -45,8 +33,6 @@ export function useTaskBoard(service: TaskService): TaskBoard {
 
   const load = useCallback(
     (workspaceId: WorkspaceId): Promise<void> => {
-      // React can run an effect twice in development. Sharing the request in flight keeps
-      // that from sending duplicates, where one could fail while the other succeeds.
       const running = loadsInFlight.current.get(workspaceId);
       if (running) return running;
 
@@ -85,7 +71,6 @@ export function useTaskBoard(service: TaskService): TaskBoard {
     [service],
   );
 
-  /** Runs one action on one task, locking that task's controls until it finishes. */
   const runOnTask = useCallback(
     async <T>(
       task: Task,

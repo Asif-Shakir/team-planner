@@ -215,8 +215,6 @@ describe('TaskService', () => {
   });
 
   describe('due dates in the past', () => {
-    // The test planner's clock is 4 December 2026, 10:00 UTC. Taken in the machine's own time
-    // zone, like the service does, so these tests hold wherever they run.
     const today = toDateKey(new Date('2026-12-04T10:00:00.000Z'));
     const yesterday = toDateKey(new Date(new Date('2026-12-04T10:00:00.000Z').getTime() - 864e5));
 

@@ -9,14 +9,9 @@ export type SelectFieldProps = Omit<ComponentProps<'select'>, 'children'> & {
   required?: boolean;
   error?: string;
   helper?: string;
-  /** A small icon inside the left edge, for example the shape of the selected status. */
   leadingIcon?: ReactNode;
 };
 
-/**
- * A native select, styled to match. Native keeps keyboard use and the phone pickers reliable.
- * The arrows are decoration; the browser's own are hidden.
- */
 export function SelectField({
   label,
   options,

@@ -10,13 +10,9 @@ import type { PendingAction } from './task-board-reducer';
 export interface WorkspaceTasks {
   status: 'loading' | 'ready' | 'error';
   tasks: readonly Task[];
-  /** Why loading failed, when `status` is `error`. */
   error: UserFacingError | null;
-  /** Tasks with a request in flight, by task id. */
   pending: Readonly<Record<string, PendingAction>>;
-  /** The role that really applies here: always Owner in Personal, the selected one in Team. */
   role: Role;
-  /** What this role may do. Components read this instead of checking roles themselves. */
   permissions: TaskPermissions;
   count: number;
   isAtLimit: boolean;
@@ -27,10 +23,6 @@ export interface WorkspaceTasks {
   remove: (task: Task) => Promise<MutationResult<void>>;
 }
 
-/**
- * Everything a screen needs to work with one workspace: its tasks and loading state, what
- * the current role may do, and the actions already aimed at this workspace.
- */
 export function useWorkspaceTasks(workspaceId: WorkspaceId): WorkspaceTasks {
   const { selectedRole, board } = useTaskPlanner();
   const { status, tasks, error, pending } = board.state[workspaceId];

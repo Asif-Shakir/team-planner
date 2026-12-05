@@ -1,12 +1,5 @@
-/**
- * Date maths for the calendar picker. Dates are plain `YYYY-MM-DD` strings, the same format
- * the task rules use, so no time zone can shift a day. Everything here works in UTC only to
- * get correct calendar arithmetic (month lengths, leap years, weekdays); no "now" is read.
- */
-
 export interface DateParts {
   year: number;
-  /** 1 to 12. */
   month: number;
   day: number;
 }
@@ -51,7 +44,6 @@ export function addDays(key: string, days: number): string {
   return fromUtc(date);
 }
 
-/** Moves by whole months and keeps the day when it exists, else the last day (31 Jan, +1 month: 28 Feb). */
 export function addMonths(key: string, months: number): string {
   const { year, month, day } = parseDateKeyOrThrow(key);
   const index = year * 12 + (month - 1) + months;
@@ -70,7 +62,6 @@ function parseDateKeyOrThrow(key: string): DateParts {
   return parts;
 }
 
-/** 0 for Sunday to 6 for Saturday. */
 export function weekday(key: string): number {
   return toUtc(key).getUTCDay();
 }
@@ -78,11 +69,9 @@ export function weekday(key: string): number {
 export interface CalendarDay {
   key: string;
   day: number;
-  /** False for the greyed days of the neighbouring months that fill out the first and last week. */
   inMonth: boolean;
 }
 
-/** The weeks shown for a month, Sunday first, always six rows so the popup never changes height. */
 export function monthGrid(year: number, month: number): CalendarDay[][] {
   const first = toKey({ year, month, day: 1 });
   const start = addDays(first, -weekday(first));
@@ -120,22 +109,18 @@ const monthFormat = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 });
 
-/** "Dec 11, 2026", shown in the field. */
 export function formatShort(key: string): string {
   return shortFormat.format(toUtc(key));
 }
 
-/** "Friday, December 11, 2026", read out by screen readers for each day. */
 export function formatLong(key: string): string {
   return longFormat.format(toUtc(key));
 }
 
-/** "December 2026", the calendar's heading. */
 export function formatMonth(key: string): string {
   return monthFormat.format(toUtc(key));
 }
 
-/** Today's date in the user's own time zone. Only call this in the browser, from an event or effect. */
 export function todayKey(): string {
   const now = new Date();
   return toKey({ year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() });

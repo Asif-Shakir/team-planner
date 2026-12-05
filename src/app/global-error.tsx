@@ -3,10 +3,6 @@
 import { useEffect } from 'react';
 import './globals.css';
 
-/**
- * The last safety net: it only appears if the page frame itself (the root layout) breaks. It
- * replaces the whole document, so it brings its own html and body and uses only plain markup.
- */
 export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
     console.error(error);

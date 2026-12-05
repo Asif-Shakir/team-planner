@@ -28,21 +28,14 @@ import {
 } from './TaskListStates';
 import { WorkspaceHeader } from './WorkspaceHeader';
 
-/** Which task the form is for. `task` is set when editing and left out when adding. */
 type FormTarget = { task?: Task } | null;
 
-/**
- * One workspace screen: header, role panel (Team), filters and capacity, then the list or
- * whichever state stands in for it. It owns the dialogs and decides what each result of an
- * action looks like (a toast, an inline message, or the Upgrade dialog).
- */
 export function WorkspacePage({ workspaceId }: { workspaceId: WorkspaceId }) {
   const tasks = useWorkspaceTasks(workspaceId);
   const { selectedRole, setSelectedRole } = useTaskPlanner();
   const { openUpgrade } = useUpgrade();
   const toast = useToast();
 
-  // Kept above the pages and saved, so it survives visiting the other workspace and a refresh.
   const [filter, setFilter] = useWorkspaceFilter(workspaceId);
   const [form, setForm] = useState<FormTarget>(null);
   const [sheetTask, setSheetTask] = useState<Task | null>(null);
@@ -56,18 +49,8 @@ export function WorkspacePage({ workspaceId }: { workspaceId: WorkspaceId }) {
   const counts = ready ? countByFilter(tasks.tasks) : undefined;
   const visibleTasks =
     filter === 'all' ? tasks.tasks : tasks.tasks.filter((t) => t.status === filter);
-  // The clock is only read in the browser, after tasks have loaded or the form was opened by a
-  // click. Reading it while the page is prepared on the server would freeze one day into the
-  // page (Next rejects that).
   const today = ready || form !== null ? toDateKey(new Date()) : '';
 
-  /**
-   * A closing dialog hands focus back to the button that opened it. But a task's buttons are
-   * replaced while it saves, and a deleted task's buttons are gone, so that button can be
-   * missing and focus would fall to the top of the page. Put it back on the same task's own
-   * button (`actions`, in order of preference: on phones only the More button is on screen),
-   * or on the list when the task no longer exists.
-   */
   function keepFocus(taskId?: string, actions: string[] = []) {
     requestAnimationFrame(() => {
       const lost = () => !document.activeElement || document.activeElement === document.body;
@@ -91,7 +74,6 @@ export function WorkspacePage({ workspaceId }: { workspaceId: WorkspaceId }) {
 
   function startAdding() {
     if (!permissions.create) return;
-    // The sixth task opens the Upgrade dialog instead of the form.
     if (tasks.isAtLimit) openUpgrade(workspaceId);
     else setForm({});
   }
@@ -110,7 +92,6 @@ export function WorkspacePage({ workspaceId }: { workspaceId: WorkspaceId }) {
           : `“${result.value.title}” was added to ${workspaceLabel}.`,
       });
     } else if (result.error.kind === 'limit') {
-      // Another tab filled the workspace after this form opened.
       closeForm();
       openUpgrade(workspaceId);
     }
@@ -158,12 +139,6 @@ export function WorkspacePage({ workspaceId }: { workspaceId: WorkspaceId }) {
 
   return (
     <div>
-      {/*
-        One card holds the whole workspace on tablet and desktop: title and main action, then
-        (Team) the role panel, then the filters and meter, then the list, each part divided by a
-        hairline. On phones there is no outer card: the pieces stack on the page background and
-        each task is its own card, so the order below is rearranged with `order`.
-      */}
       <div className="md:border-border md:bg-surface flex flex-col gap-4 md:gap-0 md:overflow-hidden md:rounded-xl md:border md:shadow-xs">
         <div className="md:border-border md:border-b md:px-6 md:py-5">
           <WorkspaceHeader

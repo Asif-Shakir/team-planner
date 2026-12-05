@@ -9,7 +9,6 @@ import { pickDate } from '@/test/pick-date';
 import { createTestPlanner, validInput } from '@/test/test-planner';
 import { WorkspacePage } from './WorkspacePage';
 
-// Only the date is fixed, so timers and promises behave normally.
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date(2026, 11, 5, 12));
@@ -20,13 +19,11 @@ afterEach(() => {
 
 interface SetupOptions {
   workspace?: WorkspaceId;
-  /** Titles to save first, in order. A string makes a To do task; an object overrides fields. */
   tasks?: Array<string | { title: string; status?: 'todo' | 'doing' | 'done'; dueDate?: string }>;
   role?: Role;
   gate?: ReturnType<typeof createGate>;
 }
 
-/** Renders a workspace with tasks already saved, and waits until they are shown. */
 async function setup({ workspace = 'personal', tasks = [], role, gate }: SetupOptions = {}) {
   const planner = createTestPlanner({ wait: gate?.wait });
   for (const [index, item] of tasks.entries()) {
@@ -44,7 +41,6 @@ async function setup({ workspace = 'personal', tasks = [], role, gate }: SetupOp
 
 const row = (title: string) => screen.getByText(title).closest('li') as HTMLElement;
 const rows = () => screen.queryAllByRole('listitem');
-/** Phones and desktops each have an Add task button; both do the same thing. */
 const addTask = () => userEvent.click(screen.getAllByRole('button', { name: 'Add task' })[0]);
 
 async function fillForm(title: string, dueDate = '2026-12-10') {
@@ -92,7 +88,7 @@ describe('WorkspacePage', () => {
 
     it('shows the failure and a Retry button that loads again', async () => {
       const planner = createTestPlanner();
-      planner.failNext(2); // both workspaces fail to load
+      planner.failNext(2);
       renderWithPlanner(<WorkspacePage workspaceId="personal" />, planner);
 
       expect(await screen.findByText('We couldn’t load your tasks')).toBeInTheDocument();
@@ -573,7 +569,6 @@ describe('WorkspacePage', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Update task' }));
 
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-      // The row's buttons were replaced while it saved, so this is the new Edit button.
       await waitFor(() => expect(screen.getByRole('button', { name: 'Edit “One”' })).toHaveFocus());
     });
 
@@ -619,7 +614,7 @@ describe('WorkspacePage', () => {
     it('reaches every control of a row with Tab, in reading order', async () => {
       await setup({ tasks: ['One'] });
 
-      await userEvent.tab(); // the first control on the page is the Add task button
+      await userEvent.tab();
       const order: Array<string | null> = [];
       for (let step = 0; step < 12; step++) {
         const name = document.activeElement?.getAttribute('aria-label');
@@ -656,7 +651,6 @@ describe('WorkspacePage', () => {
     await screen.findByText('Write report');
     first.unmount();
 
-    // A fresh render reads what was saved, as a refresh would.
     renderWithPlanner(<WorkspacePage workspaceId="personal" />);
 
     expect(await screen.findByText('Write report')).toBeInTheDocument();
@@ -670,14 +664,12 @@ describe('WorkspacePage', () => {
       await userEvent.click(screen.getByRole('radio', { name: 'Guest' }));
       team.unmount();
 
-      // Personal has its own filter, still on All.
       const personal = renderWithPlanner(<WorkspacePage workspaceId="personal" />, team.planner);
       await screen.findByRole('heading', { level: 1, name: 'Personal' });
       expect(tab(/^All/)).toHaveAttribute('aria-selected', 'true');
       await userEvent.click(tab(/^Done/));
       personal.unmount();
 
-      // Back in Team, both choices are as they were left.
       renderWithPlanner(<WorkspacePage workspaceId="team" />, team.planner);
       await screen.findByRole('radiogroup', { name: 'Viewing as role' });
       expect(tab(/^Doing/)).toHaveAttribute('aria-selected', 'true');
@@ -689,7 +681,6 @@ describe('WorkspacePage', () => {
       await userEvent.click(tab(/^Done/));
       first.unmount();
 
-      // A new planner over the same browser storage is what a refresh gives.
       renderWithPlanner(<WorkspacePage workspaceId="personal" />);
       await screen.findByRole('tab', { name: /^Done/ });
       expect(tab(/^Done/)).toHaveAttribute('aria-selected', 'true');

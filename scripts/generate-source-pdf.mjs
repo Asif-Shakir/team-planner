@@ -5,19 +5,7 @@ import { fileURLToPath } from 'node:url';
 import PDFDocument from 'pdfkit';
 import { listSourceFiles, toPrintable, wrapLine } from './source-files.mjs';
 
-/**
- * Writes ONE PDF with the project's source files, for reading or printing.
- *
- *   npm run pdf                    writes team-planner-source.pdf in the project folder
- *   npm run pdf -- some/where.pdf  writes it somewhere else
- *
- * Page 1 is a cover with a clickable table of contents. Then every file follows, each
- * starting with its path, ordered from the business rules (src/domain) up to the pages.
- * The file list comes from Git, so new files are included before they are committed and
- * ignored files never are. See source-files.mjs for what is left out and why.
- */
-
-const PAGE = { width: 595.28, height: 841.89 }; // A4, in points
+const PAGE = { width: 595.28, height: 841.89 };
 const MARGIN = { left: 36, right: 36, top: 40, bottom: 44 };
 const CONTENT_WIDTH = PAGE.width - MARGIN.left - MARGIN.right;
 const BOTTOM = PAGE.height - MARGIN.bottom;
@@ -33,7 +21,6 @@ const COLORS = {
   band: '#E6E9F5',
 };
 
-/** How many rows of the table of contents fit on the first page and on each page after it. */
 function tocCapacity() {
   return {
     first: Math.floor((BOTTOM - TOC.firstPageTop) / TOC.rowHeight),
@@ -46,7 +33,6 @@ function tocPageCount(fileCount) {
   return fileCount <= first ? 1 : 1 + Math.ceil((fileCount - first) / other);
 }
 
-/** Where row `index` of the table of contents goes: which page after the cover start, and y. */
 function tocPosition(index) {
   const { first, other } = tocCapacity();
   if (index < first) return { page: 0, y: TOC.firstPageTop + index * TOC.rowHeight };
@@ -106,7 +92,6 @@ function drawTocRow(doc, { path, page, destination, index }) {
   const numberWidth = doc.widthOfString(number);
   doc.text(number, PAGE.width - MARGIN.right - numberWidth, y + 0.5, { lineBreak: false });
 
-  // Dots between the path and the page number, to lead the eye across.
   doc.font('Courier').fontSize(8);
   const pathEnd = MARGIN.left + doc.widthOfString(path) + 6;
   const dotsEnd = PAGE.width - MARGIN.right - numberWidth - 6;
@@ -121,7 +106,6 @@ function drawFooters(doc) {
   const { count } = doc.bufferedPageRange();
   for (let index = 0; index < count; index++) {
     doc.switchToPage(index);
-    // The footer sits inside the bottom margin; pdfkit would start a new page for it otherwise.
     doc.page.margins.bottom = 0;
     doc.font('Helvetica').fontSize(7.5).fillColor(COLORS.muted);
     const y = PAGE.height - 28;
@@ -135,11 +119,10 @@ function drawFooters(doc) {
   }
 }
 
-/** Reads a file and returns its printable lines, each wrapped to fit the page width. */
 function readRows(cwd, path) {
   const { text, replaced } = toPrintable(readFileSync(resolve(cwd, path), 'utf8'));
   const lines = text.split('\n');
-  if (lines.at(-1) === '') lines.pop(); // the newline that ends the file is not an extra line
+  if (lines.at(-1) === '') lines.pop();
   if (lines.length === 0) lines.push('');
 
   const rows = lines.flatMap((line, index) =>
@@ -171,10 +154,9 @@ export async function generateSourcePdf({ cwd, output }) {
   });
 
   drawCover(doc, { fileCount: files.length, lineCount, commit: gitCommit(cwd) });
-  // Pages for the table of contents come first; it is filled in once the page numbers are known.
   for (let page = 1; page < tocPageCount(files.length); page++) doc.addPage();
 
-  let y = BOTTOM; // forces the first file onto a fresh page
+  let y = BOTTOM;
   let currentPath = '';
   const startPages = [];
 
@@ -190,7 +172,6 @@ export async function generateSourcePdf({ cwd, output }) {
 
   files.forEach((file, index) => {
     currentPath = file.path;
-    // Never leave a file's heading alone at the bottom of a page.
     if (y + HEADING_HEIGHT + CODE.lineHeight * 5 > BOTTOM) startPage(false);
 
     startPages.push(doc.bufferedPageRange().count);
@@ -226,7 +207,7 @@ export async function generateSourcePdf({ cwd, output }) {
       }
       y += CODE.lineHeight;
     }
-    y += 12; // space before the next file
+    y += 12;
   });
 
   files.forEach((file, index) => {
@@ -269,7 +250,6 @@ async function main() {
   }
 }
 
-// Run only when started from the command line, so the functions above can be imported.
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((error) => {
     console.error(error);

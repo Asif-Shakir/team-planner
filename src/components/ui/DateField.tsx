@@ -28,12 +28,9 @@ import { IconButton } from './IconButton';
 
 export interface DateFieldProps {
   label: string;
-  /** The chosen date as `YYYY-MM-DD`, or an empty string when none is chosen. */
   value: string;
   onChange: (value: string) => void;
-  /** The earliest day that can be chosen, as `YYYY-MM-DD`. Earlier days are shown but disabled. */
   min?: string;
-  /** Called when focus leaves the field and its calendar, not when it moves between them. */
   onBlur?: () => void;
   required?: boolean;
   disabled?: boolean;
@@ -41,15 +38,9 @@ export interface DateFieldProps {
   helper?: string;
   placeholder?: string;
   id?: string;
-  /** The button that opens the calendar, so a form can move focus to it. */
   ref?: Ref<HTMLButtonElement>;
 }
 
-/**
- * A date field with its own calendar, in place of the browser's date input (which looks
- * different in every browser). The field is a button showing the date, such as "Dec 11, 2026".
- * Pressing it opens a month calendar; picking a day fills the field and closes the calendar.
- */
 export function DateField({
   label,
   value,
@@ -76,8 +67,6 @@ export function DateField({
     if (returnFocus) {
       triggerRef.current?.focus();
     } else {
-      // Closed by pressing elsewhere or tabbing away: focus has left the field, and the calendar
-      // that held it is gone, so the browser may not say so itself.
       onBlur?.();
     }
   }
@@ -87,7 +76,6 @@ export function DateField({
       <div
         className="relative"
         onBlur={(event) => {
-          // Moving between the button and its calendar is not leaving the field.
           if (!event.currentTarget.contains(event.relatedTarget)) onBlur?.();
         }}
       >
@@ -95,8 +83,6 @@ export function DateField({
           ref={triggerRef}
           id={ids.id}
           type="button"
-          // A combobox is the role for a field that opens a popup to fill it, and unlike a plain
-          // button it can be marked required and invalid for screen readers.
           role="combobox"
           disabled={disabled}
           aria-haspopup="dialog"
@@ -148,25 +134,12 @@ interface CalendarPopupProps {
 const GAP = 6;
 const EDGE = 8;
 
-/**
- * The month calendar. It is shown in the browser's top layer, so it floats above the dialog
- * instead of being clipped by it or making the form scroll, and is placed under the field (or
- * above it when there is no room below).
- *
- * Keyboard: arrows move by a day or a week, Home and End go to the start and end of the week,
- * Page Up and Page Down change the month (with Shift, the year), Enter or Space picks the day,
- * and Escape closes the calendar without closing the dialog behind it.
- */
 function CalendarPopup({ id, label, anchor, value, min, onSelect, onClose }: CalendarPopupProps) {
   const [today] = useState(todayKey);
-  // The day that has keyboard focus. The month on screen is the month this day is in. An old
-  // date that is no longer allowed cannot take focus, so the calendar opens on the first day
-  // that can be chosen instead.
   const [focused, setFocused] = useState(() => {
     const start = value || today;
     return min && start < min ? min : start;
   });
-  /** Keeps a move from leaving the days that can be chosen. */
   const allowed = (date: string) => (min && date < min ? min : date);
   const atEarliestMonth = Boolean(min) && focused.slice(0, 7) <= min.slice(0, 7);
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
@@ -203,7 +176,6 @@ function CalendarPopup({ id, label, anchor, value, min, onSelect, onClose }: Cal
     };
   }, [anchor]);
 
-  // A press anywhere else closes the calendar (the press itself still goes where it was aimed).
   useEffect(() => {
     function handlePress(event: PointerEvent) {
       const target = event.target as Node;
@@ -214,8 +186,6 @@ function CalendarPopup({ id, label, anchor, value, min, onSelect, onClose }: Cal
     return () => document.removeEventListener('pointerdown', handlePress);
   }, [anchor, onClose]);
 
-  // Put keyboard focus on the focused day, on opening and after each keyboard move. The calendar
-  // is hidden until it has a position, and a hidden element cannot take focus, so wait for that.
   useEffect(() => {
     if (!focusDayNext.current || !position) return;
     focusDayNext.current = false;
@@ -246,7 +216,6 @@ function CalendarPopup({ id, label, anchor, value, min, onSelect, onClose }: Cal
 
   function handleKeyDown(event: KeyboardEvent) {
     if (event.key === 'Escape') {
-      // Without this the dialog behind the calendar would close too.
       event.preventDefault();
       event.stopPropagation();
       onClose(true);
@@ -262,10 +231,6 @@ function CalendarPopup({ id, label, anchor, value, min, onSelect, onClose }: Cal
       aria-label={`Choose ${label.toLowerCase()}`}
       onKeyDown={handleKeyDown}
       onBlur={(event) => {
-        // Tabbing on to another control closes the calendar. Moving inside it does not. (When
-        // there is no next element, some browsers do not focus a button that is clicked, so the
-        // press handler above deals with those cases instead.)
-        // The field itself is not "another control": pressing it is how the calendar is closed.
         const next = event.relatedTarget as Node | null;
         if (next && !event.currentTarget.contains(next) && !anchor.current?.contains(next)) {
           onClose(false);

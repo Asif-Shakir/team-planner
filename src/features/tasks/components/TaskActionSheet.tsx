@@ -34,10 +34,6 @@ function SheetAction({
   );
 }
 
-/**
- * The menu behind a task's More button on phones, where the row has no room for separate
- * icon buttons. It lists only what the role may do. A member is told why Delete is missing.
- */
 export function TaskActionSheet({
   task,
   permissions,
@@ -47,7 +43,6 @@ export function TaskActionSheet({
   onEdit,
   onDelete,
 }: {
-  /** The task whose actions are shown; null keeps the sheet closed. */
   task: Task | null;
   permissions: TaskPermissions;
   today: string;
@@ -58,7 +53,6 @@ export function TaskActionSheet({
 }) {
   const done = task?.status === 'done';
 
-  /** Closes the sheet first, then runs the choice, so two dialogs are never open together. */
   function choose(action: (task: Task) => void) {
     if (!task) return;
     onClose();

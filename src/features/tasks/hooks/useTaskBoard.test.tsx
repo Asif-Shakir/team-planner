@@ -10,7 +10,6 @@ const owner: TaskActor = { workspaceId: 'team', role: 'owner' };
 const member: TaskActor = { workspaceId: 'team', role: 'member' };
 const guest: TaskActor = { workspaceId: 'team', role: 'guest' };
 
-/** Renders the board over a planner, optionally with tasks already saved in Team. */
 async function setup(options: { seed?: string[]; strict?: boolean; gate?: boolean } = {}) {
   const gate = createGate();
   const planner = createTestPlanner({ wait: options.gate ? gate.wait : undefined });

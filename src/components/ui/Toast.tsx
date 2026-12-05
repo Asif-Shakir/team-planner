@@ -21,7 +21,6 @@ export interface ToastOptions {
   kind?: ToastKind;
   title: string;
   message?: string;
-  /** A single follow-up, such as Retry. The toast closes after it is clicked. */
   action?: { label: string; onClick: () => void };
 }
 
@@ -31,7 +30,6 @@ interface ToastItem extends ToastOptions {
 }
 
 interface ToastApi {
-  /** Shows a toast and returns its id. */
   show: (options: ToastOptions) => number;
   dismiss: (id: number) => void;
 }
@@ -47,11 +45,6 @@ const icons = {
   info: { Icon: Info, className: 'text-info' },
 };
 
-/**
- * Brief messages about something that just happened. Place it once, near the top of the app.
- * Plain confirmations disappear on their own. Errors and anything with an action stay until
- * dismissed, so nobody misses a Retry button.
- */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const nextId = useRef(1);
@@ -63,7 +56,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const show = useCallback((options: ToastOptions) => {
     const id = nextId.current++;
     const toast: ToastItem = { ...options, kind: options.kind ?? 'info', id };
-    // Keep only the newest few, so a burst of failures cannot cover the screen.
     setToasts((current) => [...current, toast].slice(-MAX_VISIBLE));
     return id;
   }, []);
@@ -73,7 +65,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext value={api}>
       {children}
-      {/* Bottom right on desktop. On phones it spans the width, above the floating Add button. */}
       <div
         aria-live="polite"
         className="pointer-events-none fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-60 flex flex-col items-center gap-2 md:inset-x-auto md:right-6 md:bottom-6 md:items-end"
@@ -89,8 +80,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 function ToastCard({ toast, dismiss }: { toast: ToastItem; dismiss: (id: number) => void }) {
   const { Icon, className } = icons[toast.kind];
   const staysUntilDismissed = toast.kind === 'error' || toast.action !== undefined;
-  // Stable between renders. A new function every render would restart the auto-dismiss timer
-  // each time another toast appeared, so a message could stay far longer than 5 seconds.
   const onDismiss = useCallback(() => dismiss(toast.id), [dismiss, toast.id]);
 
   useEffect(() => {

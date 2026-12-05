@@ -12,7 +12,6 @@ const browserStorage: KeyValueStorage = {
   setItem: (key, value) => window.localStorage.setItem(key, value),
 };
 
-/** jsdom has no matchMedia, so a test says what the system setting is. */
 function setSystemTheme(dark: boolean) {
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
     matches: dark && query.includes('dark'),
@@ -71,7 +70,6 @@ describe('theme store', () => {
 });
 
 describe('THEME_INIT_SCRIPT', () => {
-  /** Runs the head script, as the browser does before the page is drawn. */
   function runScript() {
     delete document.documentElement.dataset.theme;
     new Function(THEME_INIT_SCRIPT)();

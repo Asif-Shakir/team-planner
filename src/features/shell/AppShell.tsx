@@ -3,11 +3,6 @@ import { AppHeader } from './AppHeader';
 import { MobileNav } from './MobileNav';
 import { Sidebar } from './Sidebar';
 
-/**
- * The frame around every page: the header across the top, then navigation (a switch under the
- * header on phones, a rail or sidebar beside the page on larger screens) and the main content
- * area, centred and no wider than 960px.
- */
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh">

@@ -6,11 +6,6 @@ import { RotateCw } from 'lucide-react';
 import { Button, buttonClasses } from '@/components/ui/Button';
 import { ErrorPanel } from '@/components/ui/ErrorPanel';
 
-/**
- * Shown when something unexpected breaks while a page is on screen. It replaces only the page,
- * so the navigation stays. Next passes `retry`, which asks the page to render again.
- * Tasks are kept in the browser, so nothing is lost.
- */
 export default function Error({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
     console.error(error);

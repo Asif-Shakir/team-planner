@@ -7,7 +7,6 @@ import { pickDate } from '@/test/pick-date';
 import type { MutationResult } from '../hooks/useTaskBoard';
 import { TaskFormDialog } from './TaskFormDialog';
 
-/** What the page passes in as today's date. */
 const TODAY = '2026-12-05';
 
 const failure: MutationResult<never> = {
@@ -388,7 +387,6 @@ describe('TaskFormDialog: past dates', () => {
     const onSubmit = vi.fn();
     const { rerender } = render(<Harness onSubmit={onSubmit} today="2026-12-05" />);
     await userEvent.type(screen.getByLabelText(/^Title/), 'Write report');
-    // The page's clock moves on while the form is open: the chosen day is now behind it.
     rerender(<Harness onSubmit={onSubmit} today="2026-12-06" />);
 
     await userEvent.click(screen.getByRole('button', { name: 'Save task' }));

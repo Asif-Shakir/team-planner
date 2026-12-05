@@ -2,10 +2,6 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { formatLong, formatMonth } from '@/components/ui/calendar';
 
-/**
- * Chooses a date the way a person does: opens the "Due date" calendar, goes to the right month
- * with the arrows, and presses the day. `key` is `YYYY-MM-DD`.
- */
 export async function pickDate(key: string, scope: HTMLElement | undefined = undefined) {
   const field = scope ? within(scope) : screen;
   await userEvent.click(field.getByLabelText(/^Due date/));

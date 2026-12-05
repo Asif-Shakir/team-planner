@@ -7,7 +7,6 @@ import type { UserFacingError } from '../user-facing-error';
 import { TASK_GRID_WITH_ACTIONS } from './task-grid';
 import { cn } from '@/components/ui/cn';
 
-/** What takes the place of the list when there is nothing to list. */
 function StateMessage({
   illustration,
   title,
@@ -31,7 +30,6 @@ function StateMessage({
   );
 }
 
-/** Five placeholder rows while the tasks load. Announced once, not row by row. */
 export function TaskListSkeleton() {
   return (
     <div role="status" aria-busy="true">
@@ -71,7 +69,6 @@ function EmptyIllustration() {
   );
 }
 
-/** A workspace with no tasks at all. Only people who can add tasks are offered the button. */
 export function EmptyWorkspaceState({
   workspaceLabel,
   canCreate,
@@ -104,7 +101,6 @@ export function EmptyWorkspaceState({
   );
 }
 
-/** Tasks exist, but none match the chosen status filter. */
 export function EmptyFilterState({
   filterName,
   onShowAll,
@@ -123,7 +119,6 @@ export function EmptyFilterState({
   );
 }
 
-/** The tasks could not be loaded. Nothing is lost; Retry asks again. */
 export function LoadErrorState({
   error,
   onRetry,

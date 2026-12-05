@@ -1,6 +1,5 @@
 import { TASK_STATUSES, type TaskStatus } from './task';
 
-/** What the status filter can show: every task, or only those with one status. */
 export const TASK_FILTERS = ['all', ...TASK_STATUSES] as const;
 
 export type TaskFilter = 'all' | TaskStatus;

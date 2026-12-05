@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** Reads the colour tokens straight from the stylesheet, so the test cannot drift from it. */
 const css = readFileSync(join(__dirname, 'globals.css'), 'utf8');
 const darkStart = css.indexOf("[data-theme='dark'] {");
 const lightCss = css.slice(0, darkStart);
@@ -17,11 +16,9 @@ function readColors(source: string): Record<string, string> {
 }
 
 const light = readColors(lightCss);
-// The dark theme only lists the colours that change (white and the danger fills stay as they are).
 const dark = { ...light, ...readColors(darkCss) };
 const themes = { light, dark };
 
-/** The colours of the theme being checked. Each test below sets it first. */
 let colors: Record<string, string> = light;
 
 function channel(value: number): number {
@@ -34,7 +31,6 @@ function luminance(hex: string): number {
   return 0.2126 * channel(n >> 16) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255);
 }
 
-/** WCAG contrast ratio between two token names, from 1 to 21. */
 function contrast(foreground: string, background: string): number {
   const [lighter, darker] = [luminance(colors[foreground]), luminance(colors[background])].sort(
     (a, b) => b - a,
@@ -42,7 +38,6 @@ function contrast(foreground: string, background: string): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-// Text pairs that appear in the app. WCAG AA asks for 4.5:1 for text of this size.
 const TEXT_PAIRS: Array<[string, string]> = [
   ['text', 'surface'],
   ['text', 'bg'],
@@ -76,12 +71,11 @@ const TEXT_PAIRS: Array<[string, string]> = [
   ['sunken-text', 'sunken'],
 ];
 
-// Icons and meter segments need 3:1 against what they sit on (WCAG 1.4.11).
 const GRAPHIC_PAIRS: Array<[string, string]> = [
-  ['text-tertiary', 'surface'], // the To do ring and calendar icons
-  ['warning', 'surface'], // the Doing half-ring and the full meter
-  ['success', 'surface'], // the Done tick
-  ['primary', 'surface'], // meter segments and focus ring
+  ['text-tertiary', 'surface'],
+  ['warning', 'surface'],
+  ['success', 'surface'],
+  ['primary', 'surface'],
 ];
 
 describe('design tokens', () => {
@@ -99,7 +93,6 @@ describe('design tokens', () => {
   });
 
   it('measures contrast correctly', () => {
-    // Black on white is the maximum, 21:1. Identical colours are the minimum, 1:1.
     colors = { black: '#000000', white: '#ffffff' };
     expect(contrast('black', 'white')).toBeCloseTo(21, 5);
     expect(contrast('white', 'white')).toBeCloseTo(1, 5);

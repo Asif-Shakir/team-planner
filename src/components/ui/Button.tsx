@@ -4,17 +4,11 @@ import { Spinner } from './Spinner';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'link' | 'link-muted';
 
-/**
- * sm 32, md 36, lg 44, xl 48 are fixed heights.
- * `responsive` follows the layout: 48 on phones, 40 on tablets, 36 on desktop.
- * `inline` is the height of a text link.
- */
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl' | 'responsive' | 'inline';
 
 const base =
   'inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-sm border font-medium whitespace-nowrap transition-colors duration-120 disabled:cursor-not-allowed';
 
-// Hover and active styles use `enabled:` so a disabled button never reacts to the pointer.
 const variants: Record<ButtonVariant, string> = {
   primary:
     'border-transparent bg-primary text-white shadow-xs enabled:hover:bg-primary-hover enabled:active:bg-primary-active disabled:bg-sunken disabled:text-text-disabled disabled:shadow-none',
@@ -45,7 +39,6 @@ interface ButtonStyle {
   className?: string;
 }
 
-/** The button look as a class string, so a link can wear it too: <Link className={buttonClasses()}> */
 export function buttonClasses({
   variant = 'secondary',
   size = 'md',
@@ -56,9 +49,7 @@ export function buttonClasses({
 
 export type ButtonProps = ComponentProps<'button'> &
   ButtonStyle & {
-    /** Shows a spinner and ignores clicks, so a slow request cannot be sent twice. */
     loading?: boolean;
-    /** Leading icon. Replaced by the spinner while loading. */
     icon?: ReactNode;
   };
 
@@ -75,7 +66,6 @@ export function Button({
 }: ButtonProps) {
   function handleClick(event: MouseEvent<HTMLButtonElement>) {
     if (loading) {
-      // Also stops a submit button from submitting its form again.
       event.preventDefault();
       return;
     }

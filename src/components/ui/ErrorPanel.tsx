@@ -1,10 +1,6 @@
 import type { ReactNode } from 'react';
 import { CircleAlert } from 'lucide-react';
 
-/**
- * A centred "something went wrong" message with room for actions below it. Announced to
- * screen readers when it appears. Used for a list that failed to load and for error pages.
- */
 export function ErrorPanel({
   title,
   message,
@@ -13,9 +9,7 @@ export function ErrorPanel({
 }: {
   title: string;
   message: string;
-  /** `1` when the panel is the whole page's content, so the page still has a main heading. */
   headingLevel?: 1 | 2;
-  /** Buttons or links, such as Retry. */
   children?: ReactNode;
 }) {
   const Heading = headingLevel === 1 ? 'h1' : 'h2';

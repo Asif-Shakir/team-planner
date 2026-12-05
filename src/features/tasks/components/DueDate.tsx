@@ -4,10 +4,6 @@ import { isDueToday, isOverdue } from '@/domain/due-date';
 import type { Task } from '@/domain/task';
 import { formatDateKey } from '../format-due-date';
 
-/**
- * The due date of a task. "Today" and "Overdue" are written out and given an icon, so they
- * do not depend on colour. A finished task is never shown as overdue.
- */
 export function DueDate({
   task,
   today,

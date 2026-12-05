@@ -7,17 +7,11 @@ import { UpgradeDialog } from './components/UpgradeDialog';
 import { useWorkspaceTasks } from './hooks/useWorkspaceTasks';
 
 interface UpgradeApi {
-  /** Opens the Upgrade dialog for one workspace. */
   openUpgrade: (workspaceId: WorkspaceId) => void;
 }
 
 const UpgradeContext = createContext<UpgradeApi | null>(null);
 
-/**
- * Owns the single Upgrade dialog, so any screen can open it: the page when the sixth task is
- * attempted, the capacity meter and the sidebar's plan card. Place it inside the task planner
- * and toast providers.
- */
 export function UpgradeProvider({ children }: { children: ReactNode }) {
   const [target, setTarget] = useState<{ workspaceId: WorkspaceId; open: boolean }>({
     workspaceId: 'personal',

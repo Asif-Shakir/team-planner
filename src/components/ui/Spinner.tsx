@@ -1,6 +1,5 @@
 import { cn } from './cn';
 
-/** A small spinning ring in the current text colour. Decorative: pair it with text or aria-busy. */
 export function Spinner({ className }: { className?: string }) {
   return (
     <svg
