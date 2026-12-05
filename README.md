@@ -165,7 +165,7 @@ The source files carry no code comments: names, small functions and the tests sa
 
 - One page structure, adapted with CSS breakpoints: a header on every size, then a sidebar on desktop
   (1024px and up, with the plan card and Upgrade button at the bottom), an icon rail on tablet
-  and a workspace switch under the header on phones. On tablet and desktop the
+  and a workspace switch under the header on phones, with the plan and its Upgrade button just below it. On tablet and desktop the
   title, role panel, filters and list share one card. On phones they stack on the page
   background and each task is its own card, and dialogs become bottom sheets. Checked from 320px to 1280px with no horizontal
   scroll.

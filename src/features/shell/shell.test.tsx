@@ -181,6 +181,41 @@ describe('MobileNav', () => {
       '/personal',
     );
   });
+
+  it('shows the plan and its limit, so phones can reach Upgrade too', () => {
+    renderWithPlanner(<MobileNav />);
+    expect(screen.getByText('Free plan')).toBeInTheDocument();
+    expect(screen.getByText('Up to 5 tasks in each workspace.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Upgrade plan' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['/personal', 'Personal', 1],
+    ['/team', 'Team', 2],
+  ])(
+    'opens the Upgrade dialog for the workspace being viewed (%s)',
+    async (pathname, name, count) => {
+      navigation.pathname = pathname;
+      const planner = createTestPlanner();
+      for (let index = 0; index < count; index++) {
+        await planner.store.create(
+          buildTask({
+            id: `${name}-${index}`,
+            title: `${name} task ${index}`,
+            workspaceId: name === 'Team' ? 'team' : 'personal',
+          }),
+        );
+      }
+      renderWithPlanner(<MobileNav />, planner);
+
+      await userEvent.click(screen.getByRole('button', { name: 'Upgrade plan' }));
+
+      const dialog = await screen.findByRole('dialog', { name: 'Upgrade your plan' });
+      await waitFor(() =>
+        expect(dialog).toHaveTextContent(`Your ${name} workspace has ${count} of 5 tasks`),
+      );
+    },
+  );
 });
 
 describe('AppShell', () => {

@@ -11,11 +11,12 @@ import { WORKSPACE_IDS, WORKSPACE_LABELS, type WorkspaceId } from '@/domain/work
 import { useWorkspaceTasks } from '@/features/tasks/hooks/useWorkspaceTasks';
 import { useUpgrade } from '@/features/tasks/UpgradeProvider';
 import { WORKSPACE_META } from '@/features/tasks/workspace-meta';
+import { useCurrentWorkspace } from './useCurrentWorkspace';
 
 export function Sidebar() {
   const pathname = usePathname();
   const { openUpgrade } = useUpgrade();
-  const current = WORKSPACE_IDS.find((id) => WORKSPACE_META[id].href === pathname) ?? 'personal';
+  const current = useCurrentWorkspace();
 
   return (
     <aside className="border-border bg-surface-subtle sticky top-14 hidden h-[calc(100dvh-3.5rem)] shrink-0 flex-col gap-6 border-r px-3 pt-5 pb-3 md:flex md:w-18 lg:w-60">
