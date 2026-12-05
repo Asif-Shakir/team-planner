@@ -5,6 +5,7 @@ import {
   TaskNotFoundError,
   ValidationError,
 } from '@/domain/errors';
+import { toDateKey } from '@/domain/due-date';
 import { buildTask } from '@/test/fixtures';
 import { createTestPlanner, validInput } from '@/test/test-planner';
 import type { TaskActor } from './task-service';
@@ -210,6 +211,67 @@ describe('TaskService', () => {
       await service.remove(owner, task.id);
 
       await expect(service.update(owner, task, validInput)).rejects.toThrow(TaskNotFoundError);
+    });
+  });
+
+  describe('due dates in the past', () => {
+    // The test planner's clock is 4 December 2026, 10:00 UTC. Taken in the machine's own time
+    // zone, like the service does, so these tests hold wherever they run.
+    const today = toDateKey(new Date('2026-12-04T10:00:00.000Z'));
+    const yesterday = toDateKey(new Date(new Date('2026-12-04T10:00:00.000Z').getTime() - 864e5));
+
+    it('refuses a new task that is due before today, and saves nothing', async () => {
+      const { service } = createTestPlanner();
+
+      const error = await service
+        .create(owner, { ...validInput, dueDate: yesterday })
+        .catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(ValidationError);
+      expect((error as ValidationError).fieldErrors).toEqual({
+        dueDate: 'Choose today or a later date.',
+      });
+      expect(await service.list('team')).toEqual([]);
+    });
+
+    it('accepts a new task that is due today', async () => {
+      const { service } = createTestPlanner();
+      const task = await service.create(owner, { ...validInput, dueDate: today });
+      expect(task.dueDate).toBe(today);
+    });
+
+    it('refuses moving a task to a day that has gone', async () => {
+      const { service } = createTestPlanner();
+      const task = await service.create(owner, validInput);
+
+      await expect(
+        service.update(owner, task, { ...validInput, dueDate: yesterday }),
+      ).rejects.toThrow(ValidationError);
+      expect(await service.list('team')).toEqual([task]);
+    });
+
+    it('lets an overdue task be edited while keeping its old date', async () => {
+      const { service, store } = createTestPlanner();
+      const overdue = buildTask({ id: 'old', workspaceId: 'team', dueDate: '2026-11-01' });
+      await store.create(overdue);
+
+      const edited = await service.update(owner, overdue, {
+        title: 'Renamed',
+        dueDate: '2026-11-01',
+        status: 'doing',
+      });
+
+      expect(edited).toMatchObject({ title: 'Renamed', dueDate: '2026-11-01' });
+    });
+
+    it('lets an overdue task be completed', async () => {
+      const { service, store } = createTestPlanner();
+      const overdue = buildTask({ id: 'old', workspaceId: 'team', dueDate: '2026-11-01' });
+      await store.create(overdue);
+
+      const done = await service.toggleDone(owner, overdue);
+
+      expect(done.status).toBe('done');
     });
   });
 

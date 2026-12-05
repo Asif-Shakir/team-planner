@@ -1,10 +1,14 @@
 import { useState } from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Task, TaskInput } from '@/domain/task';
 import { buildTask } from '@/test/fixtures';
+import { pickDate } from '@/test/pick-date';
 import type { MutationResult } from '../hooks/useTaskBoard';
 import { TaskFormDialog } from './TaskFormDialog';
+
+/** What the page passes in as today's date. */
+const TODAY = '2026-12-05';
 
 const failure: MutationResult<never> = {
   ok: false,
@@ -19,11 +23,13 @@ const failure: MutationResult<never> = {
 function Harness({
   task,
   existingTasks = [],
+  today = TODAY,
   onSubmit,
   workspaceId = 'personal',
 }: {
   task?: Task;
   existingTasks?: Task[];
+  today?: string;
   onSubmit: (input: TaskInput) => Promise<MutationResult<unknown>>;
   workspaceId?: 'personal' | 'team';
 }) {
@@ -38,6 +44,7 @@ function Harness({
         workspaceId={workspaceId}
         task={task}
         existingTasks={existingTasks}
+        today={today}
         onClose={() => setOpen(false)}
         onSubmit={async (input) => {
           const result = await onSubmit(input);
@@ -53,18 +60,18 @@ const ok: MutationResult<unknown> = { ok: true, value: undefined };
 
 async function fill(title: string, dueDate = '2026-12-10') {
   await userEvent.type(screen.getByLabelText(/^Title/), title);
-  if (dueDate) await userEvent.type(screen.getByLabelText(/^Due date/), dueDate);
+  if (dueDate !== TODAY) await pickDate(dueDate);
 }
 
 describe('TaskFormDialog', () => {
   describe('adding', () => {
-    it('opens with a clear form, Status on To do, and focus in Title', () => {
+    it('opens with an empty title, due today, Status on To do, and focus in Title', () => {
       render(<Harness onSubmit={vi.fn()} />);
 
       expect(screen.getByRole('dialog', { name: 'New task' })).toBeInTheDocument();
       expect(screen.getByText('Adds a task to your Personal workspace.')).toBeInTheDocument();
       expect(screen.getByLabelText(/^Title/)).toHaveValue('');
-      expect(screen.getByLabelText(/^Due date/)).toHaveValue('');
+      expect(screen.getByLabelText(/^Due date/)).toHaveTextContent('Dec 5, 2026');
       expect(screen.getByLabelText('Status')).toHaveValue('todo');
       expect(screen.getByLabelText(/^Title/)).toHaveFocus();
     });
@@ -76,7 +83,7 @@ describe('TaskFormDialog', () => {
 
     it('shows a message for every empty required field on Save and focuses the first', async () => {
       const onSubmit = vi.fn();
-      render(<Harness onSubmit={onSubmit} />);
+      render(<Harness onSubmit={onSubmit} today="" />);
 
       await userEvent.click(screen.getByRole('button', { name: 'Save task' }));
 
@@ -88,7 +95,7 @@ describe('TaskFormDialog', () => {
     });
 
     it('focuses the due date when only the date is missing', async () => {
-      render(<Harness onSubmit={vi.fn()} />);
+      render(<Harness onSubmit={vi.fn()} today="" />);
       await userEvent.type(screen.getByLabelText(/^Title/), 'Write report');
 
       await userEvent.click(screen.getByRole('button', { name: 'Save task' }));
@@ -168,7 +175,7 @@ describe('TaskFormDialog', () => {
       expect(screen.getByRole('dialog', { name: 'Edit task' })).toBeInTheDocument();
       expect(screen.getByText('Changes are saved to the Team workspace.')).toBeInTheDocument();
       expect(screen.getByLabelText(/^Title/)).toHaveValue('Fix date picker');
-      expect(screen.getByLabelText(/^Due date/)).toHaveValue('2026-12-03');
+      expect(screen.getByLabelText(/^Due date/)).toHaveTextContent('Dec 3, 2026');
       expect(screen.getByLabelText('Status')).toHaveValue('doing');
       expect(screen.getByRole('button', { name: 'Update task' })).toBeInTheDocument();
     });
@@ -265,7 +272,6 @@ describe('TaskFormDialog: titles must be unique in a workspace', () => {
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/^Title/)).toHaveAttribute('aria-invalid', 'true');
 
-    await userEvent.type(screen.getByLabelText(/^Due date/), '2026-12-10');
     await userEvent.click(screen.getByRole('button', { name: 'Save task' }));
 
     expect(onSubmit).not.toHaveBeenCalled();
@@ -350,5 +356,45 @@ describe('TaskFormDialog: titles must be unique in a workspace', () => {
 
     await userEvent.type(screen.getByLabelText(/^Title/), ' 2');
     expect(screen.queryByText(/already has a task with this title/)).not.toBeInTheDocument();
+  });
+});
+
+describe('TaskFormDialog: past dates', () => {
+  it('shows the days before today as disabled in the calendar', async () => {
+    render(<Harness onSubmit={vi.fn()} />);
+    await userEvent.click(screen.getByLabelText(/^Due date/));
+    const calendar = await screen.findByRole('dialog', { name: 'Choose due date' });
+
+    expect(
+      within(calendar).getByRole('button', { name: 'Friday, December 4, 2026' }),
+    ).toBeDisabled();
+    expect(
+      within(calendar).getByRole('button', { name: 'Saturday, December 5, 2026' }),
+    ).toBeEnabled();
+  });
+
+  it('does not flag an overdue task whose date was left alone', async () => {
+    const overdue = buildTask({ id: 'o', title: 'Old one', dueDate: '2026-11-20' });
+    const onSubmit = vi.fn().mockResolvedValue(ok);
+    render(<Harness task={overdue} onSubmit={onSubmit} existingTasks={[overdue]} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Update task' }));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText('Choose today or a later date.')).not.toBeInTheDocument();
+  });
+
+  it('refuses a past date for a task whose date was changed (for example after midnight)', async () => {
+    const onSubmit = vi.fn();
+    const { rerender } = render(<Harness onSubmit={onSubmit} today="2026-12-05" />);
+    await userEvent.type(screen.getByLabelText(/^Title/), 'Write report');
+    // The page's clock moves on while the form is open: the chosen day is now behind it.
+    rerender(<Harness onSubmit={onSubmit} today="2026-12-06" />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Save task' }));
+
+    expect(screen.getByText('Choose today or a later date.')).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/^Due date/)).toHaveFocus();
   });
 });

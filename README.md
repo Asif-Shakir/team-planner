@@ -13,7 +13,9 @@ slow (1 second) and fails one request in five, so the loading, error and retry s
 - **Tasks**: add, edit, complete (toggle) and delete. A task has a title, a due date and a
   status: To do, Doing or Done. A filter shows one status at a time. A title can only be used
   once in a workspace (capital letters and extra spaces are ignored), but Personal and Team may
-  each have a task with the same title.
+  each have a task with the same title. The due date is chosen in a calendar built for the app
+  (keyboard friendly, opens on today for a new task) and cannot be a day that has already gone;
+  a task that is already overdue can still be edited and completed.
 - **Roles, Team workspace only.** A role selector sits at the top of Team.
 
   | Role   | View | Add | Edit | Complete | Delete |

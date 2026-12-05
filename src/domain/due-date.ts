@@ -1,3 +1,4 @@
+import { ValidationError } from './errors';
 import type { Task } from './task';
 
 const DATE_KEY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -25,6 +26,23 @@ export function toDateKey(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
+}
+
+export const PAST_DUE_DATE_MESSAGE = 'Choose today or a later date.';
+
+/**
+ * A due date may not be a day that has already gone. Pass `today` from the user's own clock.
+ * Dates are `YYYY-MM-DD`, so comparing the strings compares the days.
+ */
+export function isPastDate(dueDate: string, today: string): boolean {
+  return dueDate < today;
+}
+
+/** Throws a ValidationError on the due date field when it is before today. */
+export function assertDueDateNotPast(dueDate: string, today: string): void {
+  if (isPastDate(dueDate, today)) {
+    throw new ValidationError({ dueDate: PAST_DUE_DATE_MESSAGE });
+  }
 }
 
 /** A finished task is never overdue, however old its due date is. */

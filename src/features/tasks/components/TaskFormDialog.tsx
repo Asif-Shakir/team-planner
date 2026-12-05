@@ -8,6 +8,7 @@ import { InlineAlert } from '@/components/ui/InlineAlert';
 import { SelectField } from '@/components/ui/SelectField';
 import { TextField } from '@/components/ui/TextField';
 import { getTaskFieldErrors, TITLE_MAX_LENGTH } from '@/domain/task-schema';
+import { isPastDate, PAST_DUE_DATE_MESSAGE } from '@/domain/due-date';
 import { duplicateTitleMessage, isTitleTaken, normalizeTitle } from '@/domain/task-title';
 import {
   TASK_STATUS_LABELS,
@@ -38,11 +39,12 @@ interface FormState {
   error: UserFacingError | null;
 }
 
-function initialState(task: Task | undefined): FormState {
+function initialState(task: Task | undefined, today: string): FormState {
   return {
     values: {
       title: task?.title ?? '',
-      dueDate: task?.dueDate ?? '',
+      // A new task is due today unless the person picks another day.
+      dueDate: task?.dueDate ?? today,
       status: task?.status ?? 'todo',
     },
     touched: {},
@@ -59,6 +61,8 @@ export interface TaskFormDialogProps {
   task?: Task;
   /** Every task in this workspace, so a title that is already taken is caught as it is typed. */
   existingTasks: readonly Task[];
+  /** Today as `YYYY-MM-DD`: the due date a new task starts with. Empty until it is known. */
+  today: string;
   onClose: () => void;
   /** Resolves with the outcome. The parent closes the dialog when it succeeds. */
   onSubmit: (input: TaskInput) => Promise<MutationResult<unknown>>;
@@ -75,20 +79,21 @@ export function TaskFormDialog({
   workspaceId,
   task,
   existingTasks,
+  today,
   onClose,
   onSubmit,
 }: TaskFormDialogProps) {
-  const [form, setForm] = useState(() => initialState(task));
+  const [form, setForm] = useState(() => initialState(task, today));
   const [wasOpen, setWasOpen] = useState(open);
   const titleRef = useRef<HTMLInputElement>(null);
-  const dueDateRef = useRef<HTMLInputElement>(null);
+  const dueDateRef = useRef<HTMLButtonElement>(null);
   const statusRef = useRef<HTMLSelectElement>(null);
 
   // Every time the dialog opens it starts fresh, from the task being edited or from empty.
   // (Adjusting state while rendering is React's way to reset state when a prop changes.)
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) setForm(initialState(task));
+    if (open) setForm(initialState(task, today));
   }
 
   const { values, touched, submitted, saving, error } = form;
@@ -98,6 +103,11 @@ export function TaskFormDialog({
   const titleChanged = !task || normalizeTitle(values.title) !== normalizeTitle(task.title);
   if (!fieldErrors.title && titleChanged && isTitleTaken(existingTasks, values.title, task?.id)) {
     fieldErrors.title = duplicateTitleMessage(workspaceId);
+  }
+  // Days that have gone cannot be picked. An overdue task keeps its old date if it is not changed.
+  const dueDateChanged = !task || values.dueDate !== task.dueDate;
+  if (!fieldErrors.dueDate && today && dueDateChanged && isPastDate(values.dueDate, today)) {
+    fieldErrors.dueDate = PAST_DUE_DATE_MESSAGE;
   }
   // The save itself can also refuse a title (another tab got there first). Show that under the
   // field too, until the person changes it.
@@ -179,10 +189,11 @@ export function TaskFormDialog({
               ref={dueDateRef}
               label="Due date"
               required
+              min={today || undefined}
               value={values.dueDate}
               error={visibleError('dueDate')}
               disabled={saving}
-              onChange={(event) => change('dueDate', event.target.value)}
+              onChange={(date) => change('dueDate', date)}
               onBlur={() => leave('dueDate')}
             />
             <SelectField
@@ -199,12 +210,6 @@ export function TaskFormDialog({
           </div>
         </DialogBody>
         <DialogFooter>
-          <span className="text-label text-text-tertiary font-normal max-md:w-full">
-            <span className="text-error" aria-hidden="true">
-              *
-            </span>{' '}
-            Required
-          </span>
           <div className="flex gap-2 max-md:w-full max-md:flex-col-reverse md:ml-auto">
             <Button variant="secondary" size="responsive" disabled={saving} onClick={onClose}>
               Cancel

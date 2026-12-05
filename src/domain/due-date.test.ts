@@ -1,4 +1,13 @@
-import { isDueToday, isOverdue, isValidDateKey, toDateKey } from './due-date';
+import { ValidationError } from './errors';
+import {
+  assertDueDateNotPast,
+  isDueToday,
+  isOverdue,
+  isPastDate,
+  isValidDateKey,
+  PAST_DUE_DATE_MESSAGE,
+  toDateKey,
+} from './due-date';
 
 describe('isValidDateKey', () => {
   it.each(['2026-12-12', '2028-02-29', '2026-01-01'])('accepts %s', (value) => {
@@ -49,5 +58,36 @@ describe('isDueToday', () => {
   it('matches only the same calendar date', () => {
     expect(isDueToday({ dueDate: '2026-12-04' }, '2026-12-04')).toBe(true);
     expect(isDueToday({ dueDate: '2026-12-05' }, '2026-12-04')).toBe(false);
+  });
+});
+
+describe('isPastDate', () => {
+  it('is true only for days before today', () => {
+    expect(isPastDate('2026-12-04', '2026-12-05')).toBe(true);
+    expect(isPastDate('2026-12-05', '2026-12-05')).toBe(false);
+    expect(isPastDate('2026-12-06', '2026-12-05')).toBe(false);
+  });
+
+  it('compares across months and years', () => {
+    expect(isPastDate('2026-11-30', '2026-12-01')).toBe(true);
+    expect(isPastDate('2025-12-31', '2026-01-01')).toBe(true);
+    expect(isPastDate('2027-01-01', '2026-12-31')).toBe(false);
+  });
+});
+
+describe('assertDueDateNotPast', () => {
+  it('accepts today and later', () => {
+    expect(() => assertDueDateNotPast('2026-12-05', '2026-12-05')).not.toThrow();
+    expect(() => assertDueDateNotPast('2027-01-01', '2026-12-05')).not.toThrow();
+  });
+
+  it('throws a ValidationError on the due date field for an earlier day', () => {
+    try {
+      assertDueDateNotPast('2026-12-04', '2026-12-05');
+      expect.unreachable('should have thrown');
+    } catch (error) {
+      expect(error).toBeInstanceOf(ValidationError);
+      expect((error as ValidationError).fieldErrors).toEqual({ dueDate: PAST_DUE_DATE_MESSAGE });
+    }
   });
 });

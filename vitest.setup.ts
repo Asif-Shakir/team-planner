@@ -21,6 +21,16 @@ HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
   this.dispatchEvent(new Event('close'));
 };
 
+// jsdom hides every [popover] element that is not "open" but cannot open one: it has no
+// showPopover and does not know the :popover-open state. This stand-in shows the element, as a
+// browser does after showPopover(). Where it floats (the top layer) is checked in a real browser.
+HTMLElement.prototype.showPopover = function showPopover(this: HTMLElement) {
+  this.style.display = 'block';
+};
+HTMLElement.prototype.hidePopover = function hidePopover(this: HTMLElement) {
+  this.style.display = 'none';
+};
+
 // With `globals: true`, React Testing Library unmounts rendered components after each
 // test on its own. Mocks are restored first, so a test that fakes a blocked localStorage
 // cannot break this cleanup. Storage is then cleared so no test sees another test's tasks.

@@ -5,6 +5,7 @@ import type { WorkspaceId } from '@/domain/workspace';
 import { createGate } from '@/test/async-helpers';
 import { buildTask } from '@/test/fixtures';
 import { renderWithPlanner } from '@/test/render-with-planner';
+import { pickDate } from '@/test/pick-date';
 import { createTestPlanner, validInput } from '@/test/test-planner';
 import { WorkspacePage } from './WorkspacePage';
 
@@ -49,7 +50,7 @@ const addTask = () => userEvent.click(screen.getAllByRole('button', { name: 'Add
 async function fillForm(title: string, dueDate = '2026-12-10') {
   const dialog = screen.getByRole('dialog', { name: /task$/ });
   await userEvent.type(within(dialog).getByLabelText(/^Title/), title);
-  await userEvent.type(within(dialog).getByLabelText(/^Due date/), dueDate);
+  await pickDate(dueDate, dialog);
   return dialog;
 }
 

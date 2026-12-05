@@ -54,9 +54,10 @@ export function WorkspacePage({ workspaceId }: { workspaceId: WorkspaceId }) {
   const counts = ready ? countByFilter(tasks.tasks) : undefined;
   const visibleTasks =
     filter === 'all' ? tasks.tasks : tasks.tasks.filter((t) => t.status === filter);
-  // Tasks only load in the browser, so the clock is only read there. Reading it while the page
-  // is prepared on the server would freeze one day into the page (Next rejects that).
-  const today = ready ? toDateKey(new Date()) : '';
+  // The clock is only read in the browser, after tasks have loaded or the form was opened by a
+  // click. Reading it while the page is prepared on the server would freeze one day into the
+  // page (Next rejects that).
+  const today = ready || form !== null ? toDateKey(new Date()) : '';
 
   /**
    * A closing dialog hands focus back to the button that opened it. But a task's buttons are
@@ -236,6 +237,7 @@ export function WorkspacePage({ workspaceId }: { workspaceId: WorkspaceId }) {
         workspaceId={workspaceId}
         task={form?.task}
         existingTasks={tasks.tasks}
+        today={today}
         onClose={closeForm}
         onSubmit={submitForm}
       />

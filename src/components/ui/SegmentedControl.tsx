@@ -118,17 +118,22 @@ export function SegmentedControl<T extends string>({
             className={segmentClasses(selected, size)}
           >
             {item.icon}
-            {item.label}
-            {/* A real space, ignored by the layout but read by screen readers as "All 5". */}
-            {item.count !== undefined && ' '}
-            {item.count !== undefined && (
-              <span
-                className={cn(
-                  'text-label tabular-nums',
-                  selected ? 'text-text-secondary' : 'text-text-tertiary',
-                )}
-              >
-                {item.count}
+            {item.count === undefined ? (
+              item.label
+            ) : (
+              // Label and count share a baseline, so the smaller number sits level with the text
+              // instead of drifting up or down from it.
+              <span className="inline-flex items-baseline gap-1.5">
+                {item.label}
+                {/* A real space, ignored by the layout but read by screen readers as "All 5". */}{' '}
+                <span
+                  className={cn(
+                    'text-label tabular-nums',
+                    selected ? 'text-text-secondary' : 'text-text-tertiary',
+                  )}
+                >
+                  {item.count}
+                </span>
               </span>
             )}
           </button>

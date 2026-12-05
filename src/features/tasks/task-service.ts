@@ -1,6 +1,7 @@
 import type { TaskRepository } from '@/data/task-repository';
 import { assertCan, resolveRole, type Role, type TaskAction } from '@/domain/permissions';
 import { TaskNotFoundError } from '@/domain/errors';
+import { assertDueDateNotPast, toDateKey } from '@/domain/due-date';
 import { createTask, toggleDone, updateTask, type Task } from '@/domain/task';
 import { validateTaskInput } from '@/domain/task-schema';
 import type { WorkspaceId } from '@/domain/workspace';
@@ -51,6 +52,7 @@ export class TaskService {
   async create(actor: TaskActor, rawInput: unknown): Promise<Task> {
     authorize(actor, 'create');
     const input = validateTaskInput(rawInput);
+    assertDueDateNotPast(input.dueDate, toDateKey(this.now()));
     const task = createTask({
       input,
       workspaceId: actor.workspaceId,
@@ -64,6 +66,8 @@ export class TaskService {
     authorize(actor, 'edit');
     assertInWorkspace(actor, task);
     const input = validateTaskInput(rawInput);
+    // An overdue task keeps its old date when edited. Only moving it to another past day is refused.
+    if (input.dueDate !== task.dueDate) assertDueDateNotPast(input.dueDate, toDateKey(this.now()));
     return this.repository.update(updateTask(task, input, this.now()));
   }
 

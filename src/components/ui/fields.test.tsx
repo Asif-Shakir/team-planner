@@ -1,7 +1,6 @@
 import { createRef } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { DateField } from './DateField';
 import { SelectField } from './SelectField';
 import { TextField } from './TextField';
 
@@ -107,34 +106,6 @@ describe('TextField', () => {
       </>,
     );
     expect(screen.getByLabelText('First').id).not.toBe(screen.getByLabelText('Second').id);
-  });
-});
-
-describe('DateField', () => {
-  it('is a native date input holding YYYY-MM-DD', () => {
-    render(<DateField label="Due date" defaultValue="2026-12-10" />);
-    const input = screen.getByLabelText('Due date');
-
-    expect(input).toHaveAttribute('type', 'date');
-    expect(input).toHaveValue('2026-12-10');
-  });
-
-  it('reports a change in the same format', async () => {
-    const onChange = vi.fn();
-    render(<DateField label="Due date" onChange={onChange} />);
-
-    await userEvent.type(screen.getByLabelText('Due date'), '2026-12-24');
-
-    expect(onChange).toHaveBeenCalled();
-  });
-
-  it('shows required, error and its link to the input', () => {
-    render(<DateField label="Due date" required error="Choose a due date." />);
-    const input = screen.getByLabelText(/Due date/);
-
-    expect(input).toHaveAttribute('aria-required', 'true');
-    expect(input).toBeInvalid();
-    expect(input).toHaveAccessibleDescription('Choose a due date.');
   });
 });
 
