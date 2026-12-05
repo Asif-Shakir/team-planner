@@ -60,7 +60,7 @@ export function Tooltip({
         <span
           aria-hidden="true"
           className={cn(
-            'bg-secondary text-label pointer-events-none absolute z-50 w-max max-w-60 rounded-sm px-2 py-1 text-white pointer-coarse:hidden',
+            'animate-tooltip-in bg-secondary text-label pointer-events-none absolute z-50 w-max max-w-60 rounded-sm px-2 py-1 text-white pointer-coarse:hidden',
             placement[side],
             bubbleClassName,
           )}

@@ -138,7 +138,7 @@ export function WorkspacePage({ workspaceId }: { workspaceId: WorkspaceId }) {
   const showFilterEmpty = ready && tasks.count > 0 && visibleTasks.length === 0;
 
   return (
-    <div>
+    <div className="animate-page-in">
       <div className="md:border-border md:bg-surface flex flex-col gap-4 md:gap-0 md:overflow-hidden md:rounded-xl md:border md:shadow-xs">
         <div className="md:border-border md:border-b md:px-6 md:py-5">
           <WorkspaceHeader

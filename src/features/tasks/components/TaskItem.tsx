@@ -5,6 +5,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import type { TaskPermissions } from '@/domain/permissions';
 import type { Task } from '@/domain/task';
 import type { PendingAction } from '../hooks/task-board-reducer';
+import { useHasChanged } from '../hooks/useHasChanged';
 import { DueDate } from './DueDate';
 import { StatusBadge, StatusIcon } from './StatusIcon';
 import { taskGridClasses } from './task-grid';
@@ -37,6 +38,7 @@ export function TaskItem({
   onOpenActions,
 }: TaskItemProps) {
   const done = task.status === 'done';
+  const changed = useHasChanged(task.status);
   const hasActions = permissions.edit || permissions.delete;
   const busy = pending !== undefined;
 
@@ -55,7 +57,17 @@ export function TaskItem({
       {permissions.complete ? (
         <IconButton
           label={`Mark “${task.title}” as ${done ? 'not done' : 'done'}`}
-          icon={pending === 'toggle' ? <Spinner /> : <StatusIcon status={task.status} />}
+          icon={
+            pending === 'toggle' ? (
+              <Spinner />
+            ) : (
+              <StatusIcon
+                key={task.status}
+                status={task.status}
+                className={changed ? 'animate-pop' : undefined}
+              />
+            )
+          }
           size="responsive"
           aria-disabled={busy || undefined}
           data-action="toggle"
@@ -72,7 +84,7 @@ export function TaskItem({
 
       <span
         className={cn(
-          'text-card-title-sm md:text-card-title col-start-2 row-start-1 line-clamp-2 break-words md:line-clamp-1',
+          'text-card-title-sm md:text-card-title col-start-2 row-start-1 line-clamp-2 break-words transition-colors duration-200 md:line-clamp-1',
           done ? 'text-text-tertiary decoration-border-strong line-through' : 'text-text',
         )}
       >

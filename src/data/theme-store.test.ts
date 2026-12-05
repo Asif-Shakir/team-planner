@@ -67,6 +67,15 @@ describe('theme store', () => {
     applyTheme('dark');
     expect(document.documentElement.dataset.theme).toBe('dark');
   });
+
+  it('fades the colours while the theme changes, then stops', () => {
+    vi.useFakeTimers();
+    applyTheme('dark');
+    expect(document.documentElement).toHaveClass('theme-fade');
+    vi.advanceTimersByTime(400);
+    expect(document.documentElement).not.toHaveClass('theme-fade');
+    vi.useRealTimers();
+  });
 });
 
 describe('THEME_INIT_SCRIPT', () => {

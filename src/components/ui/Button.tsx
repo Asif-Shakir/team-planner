@@ -7,11 +7,11 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'link
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl' | 'responsive' | 'inline';
 
 const base =
-  'inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-sm border font-medium whitespace-nowrap transition-colors duration-120 disabled:cursor-not-allowed';
+  'inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-sm border font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform] duration-120 enabled:active:scale-[0.97] disabled:cursor-not-allowed';
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    'border-transparent bg-primary text-white shadow-xs enabled:hover:bg-primary-hover enabled:active:bg-primary-active disabled:bg-sunken disabled:text-text-disabled disabled:shadow-none',
+    'border-transparent bg-primary text-white shadow-xs enabled:hover:bg-primary-hover enabled:hover:shadow-sm enabled:active:bg-primary-active disabled:bg-sunken disabled:text-text-disabled disabled:shadow-none',
   secondary:
     'border-border-strong bg-surface text-text shadow-xs enabled:hover:bg-bg enabled:active:bg-sunken disabled:border-border disabled:text-text-disabled disabled:shadow-none',
   ghost:

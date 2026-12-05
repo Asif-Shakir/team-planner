@@ -15,8 +15,14 @@ export function detectTheme(): Theme {
   return DEFAULT_THEME;
 }
 
+const FADE_CLASS = 'theme-fade';
+const FADE_MS = 320;
+
 export function applyTheme(theme: Theme): void {
-  document.documentElement.dataset.theme = theme;
+  const root = document.documentElement;
+  root.classList.add(FADE_CLASS);
+  root.dataset.theme = theme;
+  window.setTimeout(() => root.classList.remove(FADE_CLASS), FADE_MS);
 }
 
 export function createThemeStore(

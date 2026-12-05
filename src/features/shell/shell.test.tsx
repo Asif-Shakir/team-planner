@@ -156,6 +156,17 @@ describe('AppHeader', () => {
       expect(screen.getByRole('button', { name: 'Switch to dark mode' })).toBeInTheDocument();
     });
 
+    it('plays the icon swap only after the theme has been changed', async () => {
+      renderWithPlanner(<AppHeader />);
+      const toggle = screen.getByRole('button', { name: 'Switch to dark mode' });
+      expect(toggle.querySelector('svg')).not.toHaveClass('animate-icon-swap');
+
+      await userEvent.click(toggle);
+
+      const after = screen.getByRole('button', { name: 'Switch to light mode' });
+      expect(after.querySelector('svg')).toHaveClass('animate-icon-swap');
+    });
+
     it('remembers the choice for the next visit', async () => {
       const first = renderWithPlanner(<AppHeader />);
       await userEvent.click(screen.getByRole('button', { name: 'Switch to dark mode' }));

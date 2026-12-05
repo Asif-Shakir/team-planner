@@ -42,7 +42,7 @@ export function TaskList({ tasks, pending, ...itemProps }: TaskListProps) {
         <span>Due date</span>
         {hasActions && <span className="pr-1.5 text-right">Actions</span>}
       </div>
-      <ul role="list">
+      <ul role="list" className="task-rows">
         {tasks.map((task) => (
           <TaskItem key={task.id} task={task} pending={pending[task.id]} {...itemProps} />
         ))}

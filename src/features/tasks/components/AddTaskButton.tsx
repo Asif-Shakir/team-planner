@@ -20,7 +20,7 @@ export function FloatingAddTaskButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="bg-primary text-button hover:bg-primary-hover active:bg-primary-active fixed right-4 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-30 inline-flex h-13 cursor-pointer items-center gap-2 rounded-[14px] px-5 text-white shadow-lg transition-colors duration-120 md:hidden"
+      className="animate-pop bg-primary text-button hover:bg-primary-hover active:bg-primary-active fixed right-4 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-30 inline-flex h-13 cursor-pointer items-center gap-2 rounded-[14px] px-5 text-white shadow-lg transition-[background-color,transform] duration-120 active:scale-95 md:hidden"
     >
       <Plus aria-hidden="true" className="size-5" />
       Add task

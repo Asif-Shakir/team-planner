@@ -19,7 +19,7 @@ function StateMessage({
   children?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center gap-4 px-6 py-12 text-center md:py-18">
+    <div className="animate-rise flex flex-col items-center gap-4 px-6 py-12 text-center md:py-18">
       {illustration}
       <div className="max-w-95">
         <h2 className="text-dialog-title text-text">{title}</h2>
@@ -39,15 +39,15 @@ export function TaskListSkeleton() {
           <div
             key={index}
             className={cn(
-              'border-sunken grid min-h-18 animate-pulse grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-x-3 border-t px-2 first:border-t-0 md:min-h-14 md:px-4',
+              'border-sunken grid min-h-18 grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-x-3 border-t px-2 first:border-t-0 md:min-h-14 md:px-4',
               TASK_GRID_WITH_ACTIONS,
             )}
           >
-            <span className="bg-skeleton size-5 rounded-full md:justify-self-center" />
-            <span className="bg-skeleton h-3.5 w-3/5 rounded-xs md:w-4/5" />
-            <span className="bg-skeleton hidden h-5.5 w-16 rounded-sm md:block" />
-            <span className="bg-skeleton hidden h-3.5 w-14 rounded-xs md:block" />
-            <span className="bg-skeleton hidden h-5 w-14 justify-self-end rounded-xs md:block" />
+            <span className="skeleton size-5 rounded-full md:justify-self-center" />
+            <span className="skeleton h-3.5 w-3/5 rounded-xs md:w-4/5" />
+            <span className="skeleton hidden h-5.5 w-16 rounded-sm md:block" />
+            <span className="skeleton hidden h-3.5 w-14 rounded-xs md:block" />
+            <span className="skeleton hidden h-5 w-14 justify-self-end rounded-xs md:block" />
           </div>
         ))}
       </div>
@@ -57,7 +57,14 @@ export function TaskListSkeleton() {
 
 function EmptyIllustration() {
   return (
-    <svg aria-hidden="true" width="104" height="80" viewBox="0 0 104 80" fill="none">
+    <svg
+      aria-hidden="true"
+      width="104"
+      height="80"
+      viewBox="0 0 104 80"
+      fill="none"
+      className="animate-float"
+    >
       <rect x="8" y="6" width="76" height="62" rx="10" className="fill-surface stroke-border" />
       <circle cx="24" cy="24" r="5.5" strokeWidth="1.6" className="stroke-primary-border" />
       <rect x="36" y="21" width="34" height="6" rx="3" className="fill-primary-subtle" />

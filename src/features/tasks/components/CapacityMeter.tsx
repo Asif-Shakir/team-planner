@@ -15,9 +15,12 @@ export function CapacityMeter({ count, onUpgrade }: { count: number; onUpgrade?:
         {Array.from({ length: TASK_LIMIT }, (_, index) => (
           <span
             key={index}
+            style={{ animationDelay: `${index * 60}ms` }}
             className={cn(
-              'h-1.5 w-3.5 rounded-[2px]',
-              index < count ? (full ? 'bg-warning' : 'bg-primary') : 'bg-border',
+              'h-1.5 w-3.5 origin-left rounded-[2px] transition-colors duration-200',
+              index < count
+                ? (full ? 'bg-warning' : 'bg-primary') + ' animate-segment'
+                : 'bg-border',
             )}
           />
         ))}

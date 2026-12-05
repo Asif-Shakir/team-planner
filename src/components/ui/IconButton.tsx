@@ -41,7 +41,7 @@ export function IconButton({
       type={type}
       aria-label={label}
       className={cn(
-        'text-text-tertiary disabled:text-text-disabled inline-grid shrink-0 cursor-pointer place-items-center rounded-sm border-0 bg-transparent transition-colors duration-120 disabled:cursor-not-allowed',
+        'text-text-tertiary disabled:text-text-disabled inline-grid shrink-0 cursor-pointer place-items-center rounded-sm border-0 bg-transparent transition-[color,background-color,transform] duration-120 enabled:active:scale-90 disabled:cursor-not-allowed',
         sizes[size],
         tones[tone],
         className,

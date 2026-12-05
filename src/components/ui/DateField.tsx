@@ -237,7 +237,7 @@ function CalendarPopup({ id, label, anchor, value, min, onSelect, onClose }: Cal
         }
       }}
       style={position ?? { top: 0, left: 0, visibility: 'hidden' }}
-      className="border-border bg-surface text-text inset-auto m-0 w-max overflow-visible rounded-lg border p-3 shadow-md"
+      className="animate-popover-in border-border bg-surface text-text inset-auto m-0 w-max overflow-visible rounded-lg border p-3 shadow-md"
     >
       <div className="mb-2 flex items-center justify-between">
         <IconButton

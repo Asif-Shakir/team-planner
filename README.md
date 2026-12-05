@@ -22,6 +22,10 @@ slow (1 second) and fails one request in five, so the loading, error and retry s
   the right, a light/dark switch and who is signed in (name and email). The theme follows the
   system setting until you choose one, and then your choice is remembered. It is applied before
   the page is drawn, so there is no flash of the wrong theme.
+- **Motion.** The page fades in, task rows slide in one after another, the capacity meter fills
+  segment by segment, the status icon pops when a task changes status, loading rows shimmer, the
+  theme switch cross-fades the whole page, and buttons, dialogs, the calendar and tooltips ease in.
+  Everything is switched off for visitors who ask their system to reduce motion.
 - **Roles, Team workspace only.** A role selector sits at the top of Team.
 
   | Role   | View | Add | Edit | Complete | Delete |

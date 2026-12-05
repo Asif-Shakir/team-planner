@@ -15,7 +15,10 @@ export function ErrorPanel({
   const Heading = headingLevel === 1 ? 'h1' : 'h2';
 
   return (
-    <div role="alert" className="flex flex-col items-center gap-4 px-6 py-12 text-center md:py-18">
+    <div
+      role="alert"
+      className="animate-rise flex flex-col items-center gap-4 px-6 py-12 text-center md:py-18"
+    >
       <span className="bg-error-bg text-error grid size-12 place-items-center rounded-full">
         <CircleAlert aria-hidden="true" className="size-6" />
       </span>

@@ -93,6 +93,32 @@ describe('TaskItem', () => {
     expect(screen.getByRole('button', { name: 'Mark “Ship it” as not done' })).toBeInTheDocument();
   });
 
+  it('pops the status icon only after the status changes, not when first shown', () => {
+    const props = {
+      permissions: permissionsFor('owner'),
+      today: TODAY,
+      onToggle: vi.fn(),
+      onEdit: vi.fn(),
+      onDelete: vi.fn(),
+      onOpenActions: vi.fn(),
+    };
+    const todo = buildTask({ id: 'p', title: 'Pop', status: 'todo' });
+    const { rerender } = render(
+      <ul>
+        <TaskItem task={todo} {...props} />
+      </ul>,
+    );
+    const icon = () => screen.getByRole('button', { name: /^Mark/ }).querySelector('svg');
+    expect(icon()).not.toHaveClass('animate-pop');
+
+    rerender(
+      <ul>
+        <TaskItem task={{ ...todo, status: 'done' }} {...props} />
+      </ul>,
+    );
+    expect(icon()).toHaveClass('animate-pop');
+  });
+
   describe('while a request is running', () => {
     it('locks the controls and says what is happening', () => {
       renderItem({ pending: 'toggle' });
